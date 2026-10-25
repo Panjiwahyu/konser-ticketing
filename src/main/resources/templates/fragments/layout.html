@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' | Konser'">Konser</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Orbitron:wght@700;900&family=Pixelify+Sans:wght@500;700&display=swap">
+  <link rel="stylesheet" th:href="@{/css/tokens.css}">
+  <link rel="stylesheet" th:href="@{/css/base.css}">
+  <link rel="stylesheet" th:href="@{/css/layout.css}">
+</head>
+<body>
+
+<header class="bar" th:fragment="topbar">
+  <a class="brand" th:href="@{/}" aria-label="Beranda Konser">KONSER</a>
+  <div class="bar-r">
+    <nav class="bar-links" aria-label="Menu utama">
+      <a th:href="@{/konser}">Konser</a>
+      <a th:if="${currentUser != null and currentUser.admin}" th:href="@{/admin}">Panel Admin</a>
+      <span th:if="${currentUser != null}" class="lbl" th:text="${currentUser.nama}">Nama</span>
+      <form th:if="${currentUser != null}" th:action="@{/logout}" method="post" style="display:inline;margin:0">
+        <button type="submit">Keluar</button>
+      </form>
+      <a th:if="${currentUser == null}" th:href="@{/login}">Masuk</a>
+      <a th:if="${currentUser == null}" th:href="@{/register}">Daftar</a>
+    </nav>
+  </div>
+</header>
+
+<footer class="foot" th:fragment="footer">
+  <div>
+    <a class="brand" th:href="@{/}">KONSER</a>
+    <p style="margin-top:6px;opacity:.85">Aplikasi pemesanan tiket konser.</p>
+  </div>
+</footer>
+
+</body>
+</html>

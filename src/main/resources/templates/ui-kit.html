@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('UI Kit')}"></head>
+<body>
+<div class="frame">
+  <header th:replace="~{fragments/layout :: topbar}"></header>
+  <main>
+    <section class="hero"><div class="hero-in"><h1 class="fit" style="font-size:clamp(48px,14vw,200px)">UI KIT</h1></div></section>
+
+    <section class="sec">
+      <h2 class="h2" style="margin-bottom:12px">Tombol</h2>
+      <div class="row">
+        <button class="btn pri">Primer</button>
+        <button class="btn">Default</button>
+        <button class="btn ghost">Ghost</button>
+        <button class="btn danger">Hapus</button>
+        <button class="btn sm">Kecil</button>
+        <button class="btn" disabled>Nonaktif</button>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2 class="h2" style="margin-bottom:12px">Badge status</h2>
+      <div class="row">
+        <span class="badge b-info">Menunggu Pembayaran</span>
+        <span class="badge b-warn">Perlu Verifikasi</span>
+        <span class="badge b-ok">Lunas</span>
+        <span class="badge b-err">Gagal</span>
+        <span class="badge b-off">Kedaluwarsa</span>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2 class="h2" style="margin-bottom:12px">Form</h2>
+      <div style="max-width:440px">
+        <div class="field">
+          <label for="email">Email</label>
+          <input class="in" id="email" type="email" placeholder="nama@mail.id">
+        </div>
+        <div class="field">
+          <label for="pw">Kata sandi</label>
+          <input class="in" id="pw" type="password" aria-invalid="true">
+          <span class="err">Kata sandi minimal 8 karakter.</span>
+        </div>
+        <label class="radio-card"><input type="radio" name="metode" checked> QRIS</label>
+        <div style="height:8px"></div>
+        <label class="radio-card"><input type="radio" name="metode"> Virtual Account</label>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2 class="h2" style="margin-bottom:12px">Alert</h2>
+      <div class="alert s">Berhasil disimpan.</div>
+      <div class="alert e">Email atau password salah.</div>
+      <div class="alert w">Kursi akan dilepas dalam 10 menit.</div>
+      <div class="alert i">Pembayaran sedang diperiksa admin.</div>
+    </section>
+
+    <section class="sec">
+      <h2 class="h2" style="margin-bottom:12px">Kartu konser</h2>
+      <div class="grid">
+        <a class="card" href="#" style="--cbg:#d9e8f4;--abg:#a9d2ee">
+          <div class="top"><span class="lbl">Indie Pop</span><span class="badge b-warn">Sisa 12</span></div>
+          <div class="num">28.NOV</div>
+          <div class="ttl">Senja di Kaset</div>
+          <div class="art"><span class="px" style="font-size:40px">KONSER</span></div>
+          <div class="meta"><span>Sasana Budaya Ganesha, Bandung</span></div>
+        </a>
+        <a class="card" href="#" style="--cbg:#efe6d2;--abg:#ebdfc6">
+          <div class="top"><span class="lbl">Jazz</span><span class="badge b-off">Habis</span></div>
+          <div class="num">05.DES</div>
+          <div class="ttl">Vinyl Night Sessions</div>
+          <div class="art"><span class="px" style="font-size:40px">KONSER</span></div>
+          <div class="meta"><span>Balai Sarbini, Jakarta</span></div>
+        </a>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2 class="h2" style="margin-bottom:12px">Tabel</h2>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Kode</th><th>Konser</th><th class="r">Total</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td><b>TRX-0001</b></td><td>Senja di Kaset</td><td class="r">Rp 400.000</td><td><span class="badge b-ok">Lunas</span></td></tr>
+            <tr><td><b>TRX-0002</b></td><td>Ambyar Nite Vol. 3</td><td class="r">Rp 1.500.000</td><td><span class="badge b-warn">Perlu Verifikasi</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2 class="h2" style="margin-bottom:12px">Denah kursi</h2>
+      <div class="stage">PANGGUNG</div>
+      <div class="seats">
+        <button class="seat">1</button><button class="seat">2</button><button class="seat sel">3</button>
+        <button class="seat tk">4</button><button class="seat">5</button><button class="seat">6</button>
+        <button class="seat">7</button><button class="seat tk">8</button><button class="seat">9</button>
+        <button class="seat">10</button>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--mint)"></i>Tersedia</span>
+        <span><i style="background:var(--brown)"></i>Dipilih</span>
+        <span><i style="background:var(--off-bg)"></i>Terisi</span>
+      </div>
+    </section>
+  </main>
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+</div>
+</body>
+</html>

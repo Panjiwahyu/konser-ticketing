@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Daftar')}"></head>
+<body>
+<div class="frame">
+  <header th:replace="~{fragments/layout :: topbar}"></header>
+  <main class="auth">
+    <section class="l">
+      <div class="hero-in"><h1 class="fit" style="font-size:clamp(48px,10vw,140px)">DAFTAR</h1></div>
+      <p class="muted" style="max-width:40ch">Buat akun pelanggan untuk mulai memesan tiket konser.</p>
+    </section>
+    <section class="r">
+      <form th:action="@{/register}" th:object="${form}" method="post" style="max-width:440px;width:100%" novalidate>
+        <div class="field">
+          <label for="nama">Nama lengkap</label>
+          <input class="in" id="nama" type="text" th:field="*{nama}" autocomplete="name">
+          <span class="err" th:if="${#fields.hasErrors('nama')}" th:errors="*{nama}">Error</span>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input class="in" id="email" type="email" th:field="*{email}" autocomplete="username">
+          <span class="err" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</span>
+        </div>
+        <div class="field">
+          <label for="password">Kata sandi</label>
+          <input class="in" id="password" type="password" th:field="*{password}" autocomplete="new-password">
+          <span class="hint">Minimal 8 karakter.</span>
+          <span class="err" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Error</span>
+        </div>
+        <div class="field">
+          <label for="konfirmasi">Konfirmasi kata sandi</label>
+          <input class="in" id="konfirmasi" type="password" th:field="*{konfirmasi}" autocomplete="new-password">
+          <span class="err" th:if="${#fields.hasErrors('konfirmasi')}" th:errors="*{konfirmasi}">Error</span>
+        </div>
+        <button class="btn pri" type="submit">Daftar</button>
+        <p class="hint" style="margin-top:16px">Sudah punya akun? <a th:href="@{/login}">Masuk</a></p>
+      </form>
+    </section>
+  </main>
+</div>
+</body>
+</html>

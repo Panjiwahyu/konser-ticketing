@@ -1,0 +1,10 @@
+:root{
+  --sage:#d5dfca; --cream:#e9e3d0; --olive:#ddd6b4; --mint:#c2dbc0; --green:#5c9a63;
+  --blush:#f4e8df; --sky:#a9d2ee; --paper:#f8f4e8; --white:#fff;
+  --brown:#4a2e25; --ink:#17140f; --muted:#665347; --line:#4a2e25;
+  --ok:#2c6a3b; --ok-bg:#c2dbc0; --warn-bg:#f2df9d; --err:#a8321a; --err-bg:#f3c1b1; --info-bg:#bcd9ee; --off-bg:#d8d2c0;
+  --font-display:'Orbitron','Arial Black',Impact,sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-pixel:'Pixelify Sans','Courier New',monospace;
+  --gut:clamp(16px,3vw,32px);
+}

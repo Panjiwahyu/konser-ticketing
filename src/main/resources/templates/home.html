@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Beranda')}"></head>
+<body>
+<div class="frame">
+  <header th:replace="~{fragments/layout :: topbar}"></header>
+  <main>
+    <section class="hero"><div class="hero-in"><h1 class="fit" style="font-size:clamp(48px,15vw,220px)">KONSER</h1></div></section>
+    <div class="tagline">Tiket konser, tanpa ribet.</div>
+    <section class="sec">
+      <p th:if="${currentUser != null}">Halo, <b th:text="${currentUser.nama}">Nama</b>. Daftar konser akan tersedia di tahap berikutnya.</p>
+      <p th:if="${currentUser == null}">Silakan masuk atau daftar untuk mulai memesan tiket.</p>
+    </section>
+  </main>
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Masuk')}"></head>
+<body>
+<div class="frame">
+  <header th:replace="~{fragments/layout :: topbar}"></header>
+  <main class="auth">
+    <section class="l">
+      <div class="hero-in"><h1 class="fit" style="font-size:clamp(48px,10vw,140px)">MASUK</h1></div>
+      <p class="muted" style="max-width:40ch">Masuk untuk memesan tiket dan melihat riwayat pesanan Anda.</p>
+    </section>
+    <section class="r">
+      <form th:action="@{/login}" method="post" style="max-width:440px;width:100%">
+        <div class="alert e" role="alert" th:if="${param.error}">Email atau password salah.</div>
+        <div class="alert s" role="status" th:if="${param.registered}">Pendaftaran berhasil. Silakan masuk.</div>
+        <div class="alert i" role="status" th:if="${param.logout}">Anda sudah keluar.</div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input class="in" id="email" name="email" type="email" required autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="password">Kata sandi</label>
+          <input class="in" id="password" name="password" type="password" required autocomplete="current-password">
+        </div>
+        <button class="btn pri" type="submit">Masuk</button>
+        <p class="hint" style="margin-top:16px">Belum punya akun? <a th:href="@{/register}">Daftar</a></p>
+      </form>
+    </section>
+  </main>
+</div>
+</body>
+</html>
