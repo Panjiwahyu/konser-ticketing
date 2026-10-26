@@ -9,6 +9,7 @@
   <link rel="stylesheet" th:href="@{/css/tokens.css}">
   <link rel="stylesheet" th:href="@{/css/base.css}">
   <link rel="stylesheet" th:href="@{/css/layout.css}">
+  <link rel="stylesheet" th:href="@{/css/extra.css}">
 </head>
 <body>
 
@@ -34,6 +35,23 @@
     <p style="margin-top:6px;opacity:.85">Aplikasi pemesanan tiket konser.</p>
   </div>
 </footer>
+
+<!-- Navigasi halaman admin. Pemakaian: th:replace="~{fragments/layout :: adminnav('konser')}" -->
+<nav class="subnav" th:fragment="adminnav(aktif)" aria-label="Menu admin">
+  <a th:href="@{/admin}" th:attr="aria-current=${aktif == 'dashboard'} ? 'page' : null">Dashboard</a>
+  <a th:href="@{/admin/konser}" th:attr="aria-current=${aktif == 'konser'} ? 'page' : null">Kelola Konser</a>
+</nav>
+
+<!-- Pager: th:replace="~{fragments/layout :: pager(${halaman}, '/konser', ${q})}" -->
+<nav class="pager" th:fragment="pager(h, basePath, q)" th:if="${h.totalHalaman() > 1}" aria-label="Halaman">
+  <a th:if="${h.halaman() > 1}" th:href="@{${basePath}(page=${h.halaman() - 1}, q=${q})}" aria-label="Sebelumnya">&larr;</a>
+  <span th:unless="${h.halaman() > 1}" class="off">&larr;</span>
+  <a th:each="n : ${#numbers.sequence(1, h.totalHalaman())}" th:text="${n}"
+     th:href="@{${basePath}(page=${n}, q=${q})}"
+     th:attr="aria-current=${n == h.halaman()} ? 'page' : null">1</a>
+  <a th:if="${h.halaman() < h.totalHalaman()}" th:href="@{${basePath}(page=${h.halaman() + 1}, q=${q})}" aria-label="Berikutnya">&rarr;</a>
+  <span th:unless="${h.halaman() < h.totalHalaman()}" class="off">&rarr;</span>
+</nav>
 
 </body>
 </html>
