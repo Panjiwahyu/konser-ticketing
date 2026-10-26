@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Konser')}"></head>
+<body>
+<div class="frame">
+  <header th:replace="~{fragments/layout :: topbar}"></header>
+  <nav th:replace="~{fragments/layout :: adminnav('konser')}"></nav>
+  <main>
+    <section class="sec">
+      <a th:href="@{/admin/konser}" class="lbl" style="text-decoration:none">&larr; Daftar konser</a>
+      <h1 class="h-disp" style="margin:14px 0 20px" th:text="${mode == 'baru'} ? 'Tambah Konser' : 'Ubah Konser'">Konser</h1>
+
+      <div class="alert s" role="status" th:if="${pesan}" th:text="${pesan}">Pesan</div>
+      <div class="alert e" role="alert" th:if="${galat}" th:text="${galat}">Galat</div>
+
+      <form th:action="${mode == 'baru'} ? @{/admin/konser} : @{/admin/konser/{id}(id=${detail.id()})}"
+            th:object="${form}" method="post" style="max-width:560px" novalidate>
+        <div class="field">
+          <label for="nama">Nama konser</label>
+          <input class="in" id="nama" type="text" th:field="*{nama}">
+          <span class="err" th:if="${#fields.hasErrors('nama')}" th:errors="*{nama}">Error</span>
+        </div>
+        <div class="field">
+          <label for="tanggal">Tanggal dan jam</label>
+          <input class="in" id="tanggal" type="datetime-local" th:field="*{tanggal}">
+          <span class="err" th:if="${#fields.hasErrors('tanggal')}" th:errors="*{tanggal}">Error</span>
+        </div>
+        <div class="field">
+          <label for="lokasi">Lokasi</label>
+          <input class="in" id="lokasi" type="text" th:field="*{lokasi}">
+          <span class="err" th:if="${#fields.hasErrors('lokasi')}" th:errors="*{lokasi}">Error</span>
+        </div>
+        <button class="btn pri" type="submit" th:text="${mode == 'baru'} ? 'Simpan dan lanjut ke tiket' : 'Simpan perubahan'">Simpan</button>
+      </form>
+    </section>
+
+    <!-- Kategori tiket: hanya tampil saat mengubah konser -->
+    <section class="sec" th:if="${mode == 'edit'}">
+      <h2 class="h-disp" style="margin-bottom:18px">Kategori tiket</h2>
+
+      <div class="empty" th:if="${#lists.isEmpty(detail.tiket())}">
+        <p class="muted">Belum ada kategori. Tambahkan di bawah.</p>
+      </div>
+
+      <div class="tw" th:unless="${#lists.isEmpty(detail.tiket())}">
+        <table>
+          <thead><tr><th>Kategori dan harga</th><th class="r">Kuota</th><th class="r">Sisa</th><th>Hapus</th></tr></thead>
+          <tbody>
+            <tr th:each="t : ${detail.tiket()}">
+              <td>
+                <form th:action="@{/admin/konser/{id}/tiket/{tid}(id=${detail.id()}, tid=${t.id()})}" method="post" class="inline-form" style="margin:0">
+                  <input class="in" name="kategori" type="text" th:value="${t.kategori()}" aria-label="Kategori" required maxlength="50">
+                  <input class="in" name="harga" type="number" min="1" step="1" th:value="${t.hargaAngka().toBigInteger()}" aria-label="Harga" required>
+                  <button class="btn sm" type="submit">Simpan</button>
+                </form>
+              </td>
+              <td class="r tnum" th:text="${t.kuota()}">0</td>
+              <td class="r tnum" th:text="${t.sisa()}">0</td>
+              <td>
+                <form th:action="@{/admin/konser/{id}/tiket/{tid}/hapus(id=${detail.id()}, tid=${t.id()})}" method="post" style="margin:0">
+                  <button class="btn sm danger" type="submit">Hapus</button>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint" style="margin-top:8px">Kuota tidak dapat diubah setelah kursi dibuat. Kategori yang sudah pernah dipesan tidak dapat dihapus.</p>
+
+      <h3 class="h2" style="margin:28px 0 12px">Tambah kategori</h3>
+      <form th:action="@{/admin/konser/{id}/tiket(id=${detail.id()})}" th:object="${tiketForm}" method="post" style="max-width:560px" novalidate>
+        <div class="field">
+          <label for="kategori">Kategori (mis. VIP, Festival, CAT 1)</label>
+          <input class="in" id="kategori" type="text" th:field="*{kategori}">
+          <span class="err" th:if="${#fields.hasErrors('kategori')}" th:errors="*{kategori}">Error</span>
+        </div>
+        <div class="field">
+          <label for="harga">Harga per kursi (Rp)</label>
+          <input class="in" id="harga" type="number" min="1" step="1" th:field="*{harga}">
+          <span class="err" th:if="${#fields.hasErrors('harga')}" th:errors="*{harga}">Error</span>
+        </div>
+        <div class="field">
+          <label for="kuota">Kuota (jumlah kursi, maksimal 500)</label>
+          <input class="in" id="kuota" type="number" min="1" max="500" th:field="*{kuota}">
+          <span class="err" th:if="${#fields.hasErrors('kuota')}" th:errors="*{kuota}">Error</span>
+        </div>
+        <button class="btn pri" type="submit">Tambah kategori</button>
+      </form>
+    </section>
+  </main>
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+</div>
+</body>
+</html>

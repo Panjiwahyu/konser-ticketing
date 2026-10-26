@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Kelola Konser')}"></head>
+<body>
+<div class="frame">
+  <header th:replace="~{fragments/layout :: topbar}"></header>
+  <nav th:replace="~{fragments/layout :: adminnav('konser')}"></nav>
+  <main>
+    <section class="sec">
+      <div class="sec-h">
+        <h1 class="h-disp">Kelola Konser</h1>
+        <a class="btn pri" th:href="@{/admin/konser/baru}">Tambah konser</a>
+      </div>
+
+      <div class="alert s" role="status" th:if="${pesan}" th:text="${pesan}">Pesan</div>
+
+      <div class="empty" th:if="${#lists.isEmpty(halaman.item())}">
+        <div class="px">0.0</div>
+        <h3 class="h2" style="margin:8px 0 6px">Belum ada konser</h3>
+        <a class="btn pri" th:href="@{/admin/konser/baru}">Tambah konser pertama</a>
+      </div>
+
+      <div class="tw" th:unless="${#lists.isEmpty(halaman.item())}">
+        <table class="rtable">
+          <thead><tr><th>Konser</th><th>Tanggal</th><th>Lokasi</th><th class="r">Sisa</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>
+            <tr th:each="k : ${halaman.item()}">
+              <td data-l="Konser"><b th:text="${k.nama()}">Nama</b></td>
+              <td data-l="Tanggal" th:text="${k.tanggal()}">-</td>
+              <td data-l="Lokasi" th:text="${k.lokasi()}">-</td>
+              <td data-l="Sisa" class="r tnum" th:text="${k.sisa()}">0</td>
+              <td data-l="Status">
+                <span class="badge b-ok" th:if="${k.aktif()}">Aktif</span>
+                <span class="badge b-off" th:unless="${k.aktif()}">Nonaktif</span>
+              </td>
+              <td class="acts-c">
+                <div class="acts">
+                  <a class="btn sm" th:href="@{/admin/konser/{id}/edit(id=${k.id()})}">Ubah</a>
+                  <form th:action="@{/admin/konser/{id}/status(id=${k.id()})}" method="post" style="margin:0">
+                    <input type="hidden" name="aktif" th:value="${!k.aktif()}">
+                    <button class="btn sm ghost" type="submit" th:text="${k.aktif()} ? 'Nonaktifkan' : 'Aktifkan'">Ubah status</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div th:replace="~{fragments/layout :: pager(${halaman}, '/admin/konser', ${null})}"></div>
+    </section>
+  </main>
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+</div>
+</body>
+</html>
