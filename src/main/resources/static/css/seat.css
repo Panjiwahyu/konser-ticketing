@@ -1,0 +1,12 @@
+/* Pemilihan kursi: kotak centang yang tampil sebagai kursi */
+.seat-pick { position: relative; display: block; }
+.seat-pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.seat-pick span { aspect-ratio: 1; border: 1px solid var(--line); background: var(--mint); font-size: 11px; font-weight: 600; display: grid; place-items: center; min-width: 0; transition: transform .12s, background .15s; }
+.seat-pick:hover span { transform: scale(1.08); }
+.seat-pick input:checked + span { background: var(--brown); color: var(--cream); }
+.seat-pick input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+.seat-pick input:disabled { cursor: not-allowed; }
+.seat-pick input:disabled + span { background: repeating-linear-gradient(135deg, var(--off-bg) 0 4px, #c9c2ae 4px 8px); color: var(--muted); opacity: .8; transform: none; }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12px; margin: 14px 0 22px; }
+.legend i { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--line); vertical-align: -2px; margin-right: 6px; }
+.legend .a { background: var(--mint); } .legend .b { background: var(--brown); } .legend .c { background: #c9c2ae; }

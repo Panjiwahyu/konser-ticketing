@@ -10,6 +10,7 @@
   <link rel="stylesheet" th:href="@{/css/base.css}">
   <link rel="stylesheet" th:href="@{/css/layout.css}">
   <link rel="stylesheet" th:href="@{/css/extra.css}">
+  <link rel="stylesheet" th:href="@{/css/seat.css}">
 </head>
 <body>
 
@@ -40,6 +41,7 @@
 <nav class="subnav" th:fragment="adminnav(aktif)" aria-label="Menu admin">
   <a th:href="@{/admin}" th:attr="aria-current=${aktif == 'dashboard'} ? 'page' : null">Dashboard</a>
   <a th:href="@{/admin/konser}" th:attr="aria-current=${aktif == 'konser'} ? 'page' : null">Kelola Konser</a>
+  <a th:href="@{/admin/promo}" th:attr="aria-current=${aktif == 'promo'} ? 'page' : null">Kelola Promo</a>
 </nav>
 
 <!-- Pager: th:replace="~{fragments/layout :: pager(${halaman}, '/konser', ${q})}" -->
