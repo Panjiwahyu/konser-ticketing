@@ -21,7 +21,7 @@
       </div>
       <div class="tw" th:unless="${#lists.isEmpty(konser.tiket())}">
         <table class="rtable">
-          <thead><tr><th>Kategori</th><th class="r">Harga</th><th class="r">Sisa kursi</th><th>Status</th></tr></thead>
+          <thead><tr><th>Kategori</th><th class="r">Harga</th><th class="r">Sisa kursi</th><th>Status</th><th>Pesan</th></tr></thead>
           <tbody>
             <tr th:each="t : ${konser.tiket()}">
               <td data-l="Kategori"><b th:text="${t.kategori()}">VIP</b></td>
@@ -31,11 +31,16 @@
                 <span class="badge b-off" th:if="${t.sisa() == 0}">Habis</span>
                 <span class="badge b-ok" th:if="${t.sisa() > 0}">Tersedia</span>
               </td>
+              <td data-l="Pesan">
+                <a class="btn sm pri" th:if="${t.sisa() > 0}"
+                   th:href="@{/konser/{k}/tiket/{t}/kursi(k=${konser.id()}, t=${t.id()})}">Pilih kursi</a>
+                <span th:unless="${t.sisa() > 0}">-</span>
+              </td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p class="hint" style="margin-top:16px">Pemilihan kursi dan pemesanan akan tersedia pada tahap berikutnya.</p>
+      <p class="hint" style="margin-top:16px">Klik Pilih kursi untuk memilih kursi dan memesan. Kursi ditahan sementara sampai batas waktu pembayaran.</p>
     </section>
   </main>
   <footer th:replace="~{fragments/layout :: footer}"></footer>

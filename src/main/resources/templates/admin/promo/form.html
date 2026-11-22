@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Promo')}"></head>
+<body>
+<div class="frame">
+  <header th:replace="~{fragments/layout :: topbar}"></header>
+  <nav th:replace="~{fragments/layout :: adminnav('promo')}"></nav>
+  <main>
+    <section class="sec">
+      <a th:href="@{/admin/promo}" class="lbl" style="text-decoration:none">&larr; Daftar promo</a>
+      <h1 class="h-disp" style="margin:14px 0 20px" th:text="${mode == 'baru'} ? 'Tambah Promo' : 'Ubah Promo'">Promo</h1>
+
+      <form th:action="${mode == 'baru'} ? @{/admin/promo} : @{/admin/promo/{id}(id=${idPromo})}"
+            th:object="${form}" method="post" style="max-width:720px" novalidate>
+        <div class="field">
+          <label for="kode">Kode promo</label>
+          <input class="in" id="kode" type="text" th:field="*{kode}" style="text-transform:uppercase">
+          <span class="err" th:if="${#fields.hasErrors('kode')}" th:errors="*{kode}">Error</span>
+        </div>
+        <div class="field">
+          <label for="tipe">Tipe diskon</label>
+          <select class="in" id="tipe" th:field="*{tipe}">
+            <option value="">Pilih tipe</option>
+            <option value="PERSEN">Persen (%)</option>
+            <option value="NOMINAL">Nominal (Rp)</option>
+          </select>
+          <span class="err" th:if="${#fields.hasErrors('tipe')}" th:errors="*{tipe}">Error</span>
+        </div>
+        <div class="field">
+          <label for="nilai">Nilai diskon (persen 1-100, atau rupiah untuk nominal)</label>
+          <input class="in" id="nilai" type="number" step="0.01" min="0" th:field="*{nilai}">
+          <span class="err" th:if="${#fields.hasErrors('nilai')}" th:errors="*{nilai}">Error</span>
+        </div>
+        <div class="field">
+          <label for="berlakuMulai">Berlaku mulai</label>
+          <input class="in" id="berlakuMulai" type="date" th:field="*{berlakuMulai}">
+          <span class="err" th:if="${#fields.hasErrors('berlakuMulai')}" th:errors="*{berlakuMulai}">Error</span>
+        </div>
+        <div class="field">
+          <label for="berlakuSampai">Berlaku sampai</label>
+          <input class="in" id="berlakuSampai" type="date" th:field="*{berlakuSampai}">
+          <span class="err" th:if="${#fields.hasErrors('berlakuSampai')}" th:errors="*{berlakuSampai}">Error</span>
+        </div>
+        <div class="field">
+          <label for="kuota">Kuota pemakaian (kosongkan bila tanpa batas)</label>
+          <input class="in" id="kuota" type="number" min="1" th:field="*{kuota}">
+          <span class="err" th:if="${#fields.hasErrors('kuota')}" th:errors="*{kuota}">Error</span>
+        </div>
+        <button class="btn pri" type="submit" th:text="${mode == 'baru'} ? 'Simpan promo' : 'Simpan perubahan'">Simpan</button>
+      </form>
+    </section>
+  </main>
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+</div>
+</body>
+</html>
