@@ -9,7 +9,7 @@
     <section class="hero"><div class="hero-in"><h1 class="fit" style="font-size:clamp(40px,10vw,140px)">ADMIN</h1></div></section>
     <section class="sec">
       <p>Halo, <b th:text="${currentUser.nama}">Admin</b>. Gunakan menu di atas untuk mengelola konser.</p>
-      <p style="margin-top:14px"><a class="btn pri" th:href="@{/admin/konser}">Kelola konser</a></p>
+      <p style="margin-top:14px"><a class="btn pri" th:href="@{/admin/konser}">Kelola konser</a> <a class="btn" th:href="@{/admin/promo}">Kelola promo</a></p>
     </section>
   </main>
   <footer th:replace="~{fragments/layout :: footer}"></footer>

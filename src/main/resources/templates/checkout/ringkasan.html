@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ringkasan Pesanan')}"></head>
+<body>
+<div class="frame">
+  <header th:replace="~{fragments/layout :: topbar}"></header>
+  <main>
+    <section class="sec">
+      <a th:href="@{/konser}" class="lbl" style="text-decoration:none">&larr; Semua konser</a>
+      <h1 class="h-disp" style="margin:14px 0 20px">Ringkasan Pesanan</h1>
+
+      <div class="alert e" role="alert" th:if="${galat}" th:text="${galat}">Galat</div>
+
+      <div th:if="${ringkasan != null}">
+        <dl class="kv" style="max-width:720px">
+          <dt>Konser</dt><dd th:text="${ringkasan.namaKonser()}">-</dd>
+          <dt>Tanggal</dt><dd th:text="${ringkasan.tanggal()}">-</dd>
+          <dt>Lokasi</dt><dd th:text="${ringkasan.lokasi()}">-</dd>
+          <dt>Kategori</dt><dd th:text="${ringkasan.kategori()}">-</dd>
+          <dt>Harga satuan</dt><dd th:text="${ringkasan.hargaSatuan()}">-</dd>
+          <dt>Jumlah</dt><dd th:text="${ringkasan.jumlah()} + ' tiket'">-</dd>
+          <dt>Subtotal</dt><dd th:text="${ringkasan.subtotal()}">-</dd>
+          <dt>Potongan</dt><dd th:text="${ringkasan.potongan()}">-</dd>
+          <dt>Total bayar</dt><dd><b th:text="${ringkasan.total()}">-</b></dd>
+        </dl>
+
+        <div class="alert s" role="status" th:if="${ringkasan.promoDipakai()}" th:text="${ringkasan.pesanPromo()}">Promo</div>
+        <div class="alert e" role="alert"
+             th:if="${!ringkasan.promoDipakai() and ringkasan.pesanPromo() != null}"
+             th:text="${ringkasan.pesanPromo() + ' Pesanan dilanjutkan tanpa potongan.'}">Promo ditolak</div>
+      </div>
+
+      <form th:action="@{/checkout}" method="get" style="max-width:720px;margin-top:24px">
+        <input type="hidden" name="tiket" th:value="${idTiket}">
+        <div class="field">
+          <label for="jumlah">Jumlah tiket</label>
+          <input class="in" id="jumlah" name="jumlah" type="number" min="1" th:value="${jumlah}"
+                 th:attr="max=${ringkasan != null ? ringkasan.sisa() : null}">
+        </div>
+        <div class="field">
+          <label for="promo">Kode promo (opsional)</label>
+          <input class="in" id="promo" name="promo" type="text" th:value="${kodePromo}" style="text-transform:uppercase">
+        </div>
+        <button class="btn" type="submit">Perbarui ringkasan</button>
+      </form>
+
+      <p class="hint" style="margin-top:24px">Pemilihan kursi dan pembayaran tersedia pada tahap berikutnya.</p>
+    </section>
+  </main>
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+</div>
+</body>
+</html>
