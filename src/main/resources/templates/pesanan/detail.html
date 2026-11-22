@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pesanan')}"></head>
+<body>
+<div class="frame">
+  <header th:replace="~{fragments/layout :: topbar}"></header>
+  <main>
+    <section class="sec">
+      <a th:href="@{/konser}" class="lbl" style="text-decoration:none">&larr; Semua konser</a>
+      <h1 class="h-disp" style="margin:14px 0 20px" th:text="'Pesanan #' + ${p.id()}">Pesanan</h1>
+
+      <div class="alert s" role="status" th:if="${pesan}" th:text="${pesan}">Pesan</div>
+      <div class="alert e" role="alert" th:if="${galat}" th:text="${galat}">Galat</div>
+
+      <p>
+        <span class="badge b-ok" th:if="${p.dibayar()}" th:text="${p.status()}">Dibayar</span>
+        <span class="badge b-off" th:if="${p.dibatalkan()}" th:text="${p.status()}">Dibatalkan</span>
+        <span class="badge" th:if="${p.menunggu()}" th:text="${p.status()}">Menunggu Pembayaran</span>
+      </p>
+
+      <dl class="kv" style="max-width:720px;margin-top:14px">
+        <dt>Konser</dt><dd th:text="${p.namaKonser()}">-</dd>
+        <dt>Tanggal</dt><dd th:text="${p.tanggal()}">-</dd>
+        <dt>Lokasi</dt><dd th:text="${p.lokasi()}">-</dd>
+        <dt>Kategori</dt><dd th:text="${p.kategori()}">-</dd>
+        <dt>Kursi</dt><dd th:text="${#strings.listJoin(p.nomorKursi(), ', ')}">-</dd>
+        <dt>Harga satuan</dt><dd th:text="${p.hargaSatuan()}">-</dd>
+        <dt>Subtotal</dt><dd th:text="${p.subtotal()}">-</dd>
+        <dt>Potongan</dt><dd th:text="${p.potongan()}">-</dd>
+        <dt>Total bayar</dt><dd><b th:text="${p.total()}">-</b></dd>
+        <dt th:if="${p.menunggu() and p.batasBayar() != null}">Bayar sebelum</dt>
+        <dd th:if="${p.menunggu() and p.batasBayar() != null}" th:text="${p.batasBayar()}">-</dd>
+      </dl>
+
+      <!-- pembayaran -->
+      <div th:if="${p.bisaBayar()}" style="margin-top:22px;max-width:720px">
+        <h2 class="h-sec" style="margin-bottom:10px">Pembayaran</h2>
+        <form th:action="@{/pesanan/{id}/bayar(id=${p.id()})}" method="post" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <label for="metode" class="lbl">Metode</label>
+          <select id="metode" name="metode" required>
+            <option value="QRIS">QRIS</option>
+            <option value="Virtual Account">Virtual Account</option>
+          </select>
+          <button class="btn" type="submit">Bayar sekarang</button>
+        </form>
+      </div>
+
+      <div th:if="${p.pembayaran() != null}" style="margin-top:22px;max-width:720px">
+        <h2 class="h-sec" style="margin-bottom:10px">Pembayaran</h2>
+        <dl class="kv">
+          <dt>Metode</dt><dd th:text="${p.pembayaran().metode()}">-</dd>
+          <dt>Referensi</dt><dd th:text="${p.pembayaran().referensi()}">-</dd>
+          <dt>Status transaksi</dt><dd><b th:text="${p.pembayaran().statusTransaksi()}">-</b></dd>
+          <dt th:if="${p.pembayaran().menungguBayar()}" th:text="${p.pembayaran().labelInstruksi()}">Instruksi</dt>
+          <dd th:if="${p.pembayaran().menungguBayar()}"><code th:text="${p.pembayaran().isiInstruksi()}">-</code></dd>
+        </dl>
+        <div class="alert e" role="alert" th:if="${p.pembayaran().perluVerifikasi()}">
+          Pembayaran Anda sedang diverifikasi admin<span th:if="${p.pembayaran().alasan() != null}" th:text="' (' + ${p.pembayaran().alasan()} + ')'"></span>.
+          Kursi tetap ditahan sampai ada keputusan.
+        </div>
+        <div class="alert e" role="alert" th:if="${p.pembayaran().gagal()}">Pembayaran gagal atau kedaluwarsa. Kursi sudah dilepas.</div>
+
+        <!-- Simulator gateway: hanya ada bila ticketing.gateway.simulator-enabled=true -->
+        <div th:if="${p.pembayaran().menungguBayar() and simulator}" style="margin-top:14px">
+          <span class="hint">Simulasi gateway (pengembangan):</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            <form th:each="aksi : ${aksiSimulasi}" th:action="@{/simulasi-gateway/{ref}(ref=${p.pembayaran().referensi()})}" method="post" style="margin:0">
+              <input type="hidden" name="aksi" th:value="${aksi.kode()}">
+              <button class="btn ghost" type="submit" th:text="${aksi.label()}">Aksi</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div th:if="${p.dibayar() and !p.kodeTiket().isEmpty()}" style="margin-top:22px;max-width:720px">
+        <h2 class="h-sec" style="margin-bottom:10px">E-ticket</h2>
+        <ul>
+          <li th:each="k, st : ${p.kodeTiket()}"><code th:text="${k}">TKT-...</code> &mdash; kursi <span th:text="${p.nomorKursi()[st.index]}"></span></li>
+        </ul>
+        <span class="hint">Unduh tiket (QR dan PDF) tersedia pada tahap berikutnya.</span>
+      </div>
+
+      <div th:if="${p.bisaBatal()}" style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <span class="hint">Kursi dilepas otomatis bila batas waktu terlewati.</span>
+        <form th:action="@{/pesanan/{id}/batal(id=${p.id()})}" method="post" style="margin:0">
+          <button class="btn ghost" type="submit">Batalkan pesanan</button>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+</div>
+</body>
+</html>
