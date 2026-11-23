@@ -8,7 +8,11 @@ public record PesananTampil(int id, String status, boolean menunggu, boolean dib
                             List<String> nomorKursi, String hargaSatuan, int jumlah,
                             String subtotal, String potongan, String total, String batasBayar,
                             boolean bisaBayar, boolean bisaBatal, PembayaranTampil pembayaran,
-                            List<String> kodeTiket) {
+                            List<TiketTampil> tiket) {
+
+    /** E-ticket yang sudah terbit untuk satu kursi. */
+    public record TiketTampil(String kode, String nomorKursi) {
+    }
 
     /** Bagian pembayaran pada halaman pesanan; null bila belum pernah dimulai. */
     public record PembayaranTampil(String metode, String referensi, String labelInstruksi, String isiInstruksi,

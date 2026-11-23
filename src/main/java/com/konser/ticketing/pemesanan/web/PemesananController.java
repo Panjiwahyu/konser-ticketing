@@ -2,6 +2,7 @@ package com.konser.ticketing.pemesanan.web;
 
 import com.konser.ticketing.auth.service.AppUserDetails;
 import com.konser.ticketing.pemesanan.dto.HasilPemesanan;
+import com.konser.ticketing.pemesanan.dto.PetaKursi;
 import com.konser.ticketing.pemesanan.service.KursiTidakTersediaException;
 import com.konser.ticketing.pemesanan.service.PemesananQuery;
 import com.konser.ticketing.pemesanan.service.PemesananService;
@@ -43,8 +44,13 @@ public class PemesananController {
             new AksiSimulasi("signature-salah", "Callback dengan signature salah"));
 
     @GetMapping("/konser/{idKonser}/tiket/{idTiket}/kursi")
-    public String petaKursi(@PathVariable int idKonser, @PathVariable int idTiket, Model model) {
-        model.addAttribute("peta", query.petaKursi(idKonser, idTiket));
+    public String petaKursi(@PathVariable int idKonser, @PathVariable int idTiket,
+                            @RequestParam(required = false) Integer jumlah, Model model) {
+        PetaKursi peta = query.petaKursi(idKonser, idTiket);
+        model.addAttribute("peta", peta);
+        // jumlah dari halaman detail konser; 0 berarti bebas (sampai batas maksimum)
+        int batas = Math.min(peta.maksKursi(), peta.tersedia());
+        model.addAttribute("jumlah", jumlah == null ? 0 : Math.max(1, Math.min(jumlah, Math.max(1, batas))));
         return "kursi/pilih";
     }
 

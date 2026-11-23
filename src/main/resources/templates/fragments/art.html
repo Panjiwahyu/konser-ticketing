@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Ilustrasi konser. Pemakaian: th:replace="~{fragments/art :: svg(${k.ilustrasi()})}" -->
+<th:block th:fragment="svg(nama)">
+  <th:block th:if="${nama == 'kaset'}"><svg viewBox="0 0 200 140" role="img" aria-label="Ilustrasi kaset"><rect x="16" y="22" width="168" height="100" rx="12" fill="#e4efe6" stroke="#4a2e25" stroke-width="3"/><rect x="32" y="34" width="136" height="30" fill="#fff" stroke="#4a2e25" stroke-width="2"/><rect x="40" y="42" width="120" height="5" fill="#e8402a"/><path d="M40 56h120" stroke="#4a2e25" stroke-width="1.5"/><rect x="66" y="74" width="68" height="30" rx="6" fill="#2b2622" stroke="#4a2e25" stroke-width="2"/><circle cx="52" cy="89" r="14" fill="#6fb58a" stroke="#4a2e25" stroke-width="3"/><circle cx="52" cy="89" r="6" fill="#17140f"/><circle cx="148" cy="89" r="14" fill="#6fb58a" stroke="#4a2e25" stroke-width="3"/><circle cx="148" cy="89" r="6" fill="#17140f"/><circle cx="86" cy="114" r="3.5" fill="#4a2e25"/><circle cx="114" cy="114" r="3.5" fill="#4a2e25"/><rect x="32" y="107" width="22" height="3" fill="#d9738f"/><rect x="146" y="107" width="22" height="3" fill="#d6b43a"/></svg></th:block>
+  <th:block th:if="${nama == 'vinil'}"><svg viewBox="0 0 200 140" role="img" aria-label="Ilustrasi piringan hitam"><rect x="22" y="8" width="124" height="124" fill="#f2eadb" stroke="#4a2e25" stroke-width="3"/><circle cx="104" cy="72" r="58" fill="#2a2522" stroke="#4a2e25" stroke-width="3"/><circle cx="104" cy="72" r="47" fill="none" stroke="#4d4540" stroke-width="2"/><circle cx="104" cy="72" r="38" fill="none" stroke="#4d4540" stroke-width="2"/><circle cx="104" cy="72" r="21" fill="#e5a93b" stroke="#4a2e25" stroke-width="2"/><circle cx="104" cy="72" r="4" fill="#f2eadb"/></svg></th:block>
+  <th:block th:if="${nama == 'radio'}"><svg viewBox="0 0 200 140" role="img" aria-label="Ilustrasi radio"><path d="M150 34L184 8" stroke="#4a2e25" stroke-width="4" stroke-linecap="round"/><rect x="18" y="32" width="164" height="94" rx="14" fill="#e0a73c" stroke="#4a2e25" stroke-width="3"/><rect x="32" y="46" width="68" height="66" rx="6" fill="#8b3a2a" stroke="#4a2e25" stroke-width="2"/><path d="M40 58h52M40 68h52M40 78h52M40 88h52M40 98h52" stroke="#e0a73c" stroke-width="3"/><circle cx="138" cy="66" r="18" fill="#f3ead2" stroke="#4a2e25" stroke-width="3"/><path d="M138 66l9-9" stroke="#4a2e25" stroke-width="3"/><circle cx="138" cy="104" r="8" fill="#4a2e25"/><circle cx="162" cy="104" r="5" fill="#4a2e25"/></svg></th:block>
+  <th:block th:if="${nama == 'mik'}"><svg viewBox="0 0 200 140" role="img" aria-label="Ilustrasi mikrofon"><rect x="78" y="10" width="44" height="74" rx="22" fill="#cdd8cb" stroke="#4a2e25" stroke-width="3"/><path d="M78 34h44M78 48h44M78 62h44" stroke="#4a2e25" stroke-width="2"/><path d="M58 64c0 32 20 46 42 46s42-14 42-46" fill="none" stroke="#4a2e25" stroke-width="4" stroke-linecap="round"/><path d="M100 110v16M76 128h48" stroke="#4a2e25" stroke-width="4" stroke-linecap="round"/></svg></th:block>
+</th:block>
+
+<!-- Ikon. Pemakaian: th:replace="~{fragments/art :: icon('arrow')}" -->
+<th:block th:fragment="icon(nama)">
+  <svg th:if="${nama == 'play'}" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l15 9-15 9z" fill="currentColor"/></svg>
+  <svg th:if="${nama == 'menu'}" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="square"/></svg>
+  <svg th:if="${nama == 'close'}" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="square"/></svg>
+  <svg th:if="${nama == 'arrow'}" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="square"/></svg>
+  <svg th:if="${nama == 'plus'}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2.6" fill="none"/></svg>
+  <svg th:if="${nama == 'minus'}" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16" stroke="currentColor" stroke-width="2.6" fill="none"/></svg>
+  <svg th:if="${nama == 'pin'}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="10" r="2.5" fill="currentColor"/></svg>
+  <svg th:if="${nama == 'search'}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4"/></svg>
+</th:block>
+</body>
+</html>

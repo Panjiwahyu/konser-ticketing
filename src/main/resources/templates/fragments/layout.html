@@ -11,29 +11,55 @@
   <link rel="stylesheet" th:href="@{/css/layout.css}">
   <link rel="stylesheet" th:href="@{/css/extra.css}">
   <link rel="stylesheet" th:href="@{/css/seat.css}">
+  <link rel="stylesheet" th:href="@{/css/ui.css}">
+  <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
 
 <header class="bar" th:fragment="topbar">
-  <a class="brand" th:href="@{/}" aria-label="Beranda Konser">KONSER</a>
+  <a class="brand" th:href="@{/}" aria-label="Beranda Ambyarrr">AMBYARRR</a>
   <div class="bar-r">
     <nav class="bar-links" aria-label="Menu utama">
       <a th:href="@{/konser}">Konser</a>
+      <a th:if="${currentUser != null}" th:href="@{/pesanan}">Pesanan Saya</a>
       <a th:if="${currentUser != null and currentUser.admin}" th:href="@{/admin}">Panel Admin</a>
-      <span th:if="${currentUser != null}" class="lbl" th:text="${currentUser.nama}">Nama</span>
       <form th:if="${currentUser != null}" th:action="@{/logout}" method="post" style="display:inline;margin:0">
         <button type="submit">Keluar</button>
       </form>
       <a th:if="${currentUser == null}" th:href="@{/login}">Masuk</a>
-      <a th:if="${currentUser == null}" th:href="@{/register}">Daftar</a>
     </nav>
+    <a class="play" th:href="@{/konser}"><span>BELI TIKET</span><i class="circ"><th:block th:replace="~{fragments/art :: icon('play')}"></th:block></i></a>
+    <button class="menu-btn" type="button" data-menu="buka" aria-label="Buka menu" aria-expanded="false" aria-controls="menu-overlay">
+      <th:block th:replace="~{fragments/art :: icon('menu')}"></th:block>
+    </button>
+  </div>
+  <div class="overlay-menu" id="menu-overlay" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+    <div class="top"><span class="brand" style="padding:0">AMBYARRR</span>
+      <button class="x-btn" type="button" data-menu="tutup" aria-label="Tutup menu"><th:block th:replace="~{fragments/art :: icon('close')}"></th:block></button>
+    </div>
+    <nav>
+      <a th:href="@{/}">Beranda <th:block th:replace="~{fragments/art :: icon('arrow')}"></th:block></a>
+      <a th:href="@{/konser}">Konser <th:block th:replace="~{fragments/art :: icon('arrow')}"></th:block></a>
+      <a th:if="${currentUser != null}" th:href="@{/pesanan}">Pesanan Saya <th:block th:replace="~{fragments/art :: icon('arrow')}"></th:block></a>
+      <a th:if="${currentUser != null and currentUser.admin}" th:href="@{/admin}">Panel Admin <th:block th:replace="~{fragments/art :: icon('arrow')}"></th:block></a>
+      <a th:if="${currentUser == null}" th:href="@{/login}">Masuk <th:block th:replace="~{fragments/art :: icon('arrow')}"></th:block></a>
+      <a th:if="${currentUser == null}" th:href="@{/register}">Daftar <th:block th:replace="~{fragments/art :: icon('arrow')}"></th:block></a>
+      <form th:if="${currentUser != null}" th:action="@{/logout}" method="post" style="margin:0;display:contents">
+        <button type="submit">Keluar <th:block th:replace="~{fragments/art :: icon('arrow')}"></th:block></button>
+      </form>
+    </nav>
+    <p class="muted" th:if="${currentUser != null}" style="margin-top:16px" th:text="'Masuk sebagai ' + ${currentUser.nama}">Masuk sebagai</p>
   </div>
 </header>
 
 <footer class="foot" th:fragment="footer">
   <div>
-    <a class="brand" th:href="@{/}">KONSER</a>
-    <p style="margin-top:6px;opacity:.85">Aplikasi pemesanan tiket konser.</p>
+    <a class="brand" th:href="@{/}">AMBYARRR</a>
+    <p style="margin-top:6px;opacity:.85;max-width:46ch">Aplikasi ticketing konser. Pilih konser, pilih kursi, bayar, lalu terima e-ticket.</p>
+  </div>
+  <div class="stack" style="gap:6px;align-items:flex-start">
+    <a th:href="@{/konser}">Daftar konser</a>
+    <a th:if="${currentUser == null}" th:href="@{/login}">Masuk / Daftar</a>
   </div>
 </footer>
 
@@ -42,6 +68,7 @@
   <a th:href="@{/admin}" th:attr="aria-current=${aktif == 'dashboard'} ? 'page' : null">Dashboard</a>
   <a th:href="@{/admin/konser}" th:attr="aria-current=${aktif == 'konser'} ? 'page' : null">Kelola Konser</a>
   <a th:href="@{/admin/promo}" th:attr="aria-current=${aktif == 'promo'} ? 'page' : null">Kelola Promo</a>
+  <a th:href="@{/admin/verifikasi}" th:attr="aria-current=${aktif == 'verifikasi'} ? 'page' : null">Validasi Pembayaran</a>
 </nav>
 
 <!-- Pager: th:replace="~{fragments/layout :: pager(${halaman}, '/konser', ${q})}" -->

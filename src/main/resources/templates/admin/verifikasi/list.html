@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Validasi Pembayaran')}"></head>
+<body>
+<div class="frame">
+  <header th:replace="~{fragments/layout :: topbar}"></header>
+  <nav th:replace="~{fragments/layout :: adminnav('verifikasi')}"></nav>
+  <main>
+    <section class="sec">
+      <div class="sec-h">
+        <h1 class="h-disp">Validasi Pembayaran</h1>
+      </div>
+      <p class="muted" style="margin-bottom:16px">Transaksi yang tidak bisa diputuskan otomatis (signature tidak valid, nominal berbeda, atau pembayaran terlambat) menunggu keputusan admin.</p>
+
+      <div class="alert s" role="status" th:if="${pesan}" th:text="${pesan}">Pesan</div>
+      <div class="alert e" role="alert" th:if="${galat}" th:text="${galat}">Galat</div>
+
+      <div class="empty" th:if="${#lists.isEmpty(antrean)}">
+        <div class="px">0.0</div>
+        <h3 class="h2" style="margin:8px 0 6px">Tidak ada transaksi yang perlu diverifikasi</h3>
+        <p class="muted">Semua pembayaran sudah diproses.</p>
+      </div>
+
+      <div class="tw" th:unless="${#lists.isEmpty(antrean)}">
+        <table class="rtable">
+          <thead><tr><th>Transaksi</th><th>Pelanggan</th><th>Konser</th><th>Kursi</th><th class="r">Total</th><th>Alasan</th><th>Menunggu sejak</th><th>Aksi</th></tr></thead>
+          <tbody>
+            <tr th:each="a : ${antrean}">
+              <td data-l="Transaksi" class="tnum" th:text="'#' + ${a.idTransaksi()}">#1</td>
+              <td data-l="Pelanggan" th:text="${a.pelanggan()}">-</td>
+              <td data-l="Konser"><b th:text="${a.konser()}">Konser</b></td>
+              <td data-l="Kursi" th:text="${a.kursi()}">-</td>
+              <td data-l="Total" class="r tnum" th:text="${a.total()}">Rp 0</td>
+              <td data-l="Alasan"><span class="badge b-warn" th:text="${a.alasan()}">Alasan</span></td>
+              <td data-l="Menunggu sejak" th:text="${a.menungguSejak()}">-</td>
+              <td class="acts-c">
+                <div class="acts">
+                  <a class="btn sm" th:href="@{/admin/verifikasi/{id}(id=${a.idTransaksi()})}">Periksa</a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+</div>
+</body>
+</html>

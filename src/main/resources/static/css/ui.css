@@ -1,0 +1,25 @@
+/* Penyesuaian tampilan mengikuti prototipe (beranda, daftar konser, detail konser, pilih kursi). */
+
+/* Navigasi atas: di layar sempit tautan disembunyikan; menu hamburger yang dipakai */
+@media (max-width: 899px) {
+  .bar { height: 56px; min-height: 56px; flex-wrap: nowrap; }
+  .brand { height: auto; }
+  .bar-r { width: auto; }
+  .bar-links { display: none; padding: 0; }
+}
+.bar-links form { display: contents; }
+.bar-links button { cursor: pointer; font-family: inherit; color: inherit; }
+.menu-btn, .x-btn { cursor: pointer; }
+.overlay-menu[hidden] { display: none; }
+.overlay-menu nav form { display: contents; }
+
+/* tombol dan kartu pilihan */
+.btn[aria-disabled=true], .btn:disabled { opacity: .5; pointer-events: none; }
+.radio-card.off { opacity: .55; cursor: not-allowed; }
+.hero-in h1.fit { display: inline-block; }
+
+/* Menu layar penuh (ikon tiga garis): ukuran teks lebih kecil agar tidak memenuhi layar */
+.overlay-menu nav a, .overlay-menu nav button { font-size: clamp(14px, 3.6vw, 18px); letter-spacing: .04em; padding: 14px 4px; }
+.overlay-menu nav a svg, .overlay-menu nav button svg { width: 16px; height: 16px; flex: none; }
+.overlay-menu .top .brand { font-size: 16px; }
+.overlay-menu nav { max-width: 560px; }

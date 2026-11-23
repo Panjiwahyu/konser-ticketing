@@ -13,10 +13,10 @@ import com.konser.ticketing.pembayaran.gateway.PaymentGateway;
 import com.konser.ticketing.pembayaran.model.Pembayaran;
 import com.konser.ticketing.pembayaran.model.StatusTransaksi;
 import com.konser.ticketing.pembayaran.model.Transaksi;
-import com.konser.ticketing.pembayaran.repository.ETicketRepository;
 import com.konser.ticketing.pembayaran.repository.PembayaranRepository;
 import com.konser.ticketing.pembayaran.repository.TransaksiRepository;
 import com.konser.ticketing.pemesanan.dto.KursiTampil;
+import com.konser.ticketing.tiket.repository.TiketCetakRepository;
 import com.konser.ticketing.pemesanan.dto.PesananTampil;
 import com.konser.ticketing.pemesanan.dto.PetaKursi;
 import com.konser.ticketing.pemesanan.model.BarisDetail;
@@ -41,14 +41,14 @@ public class PemesananQuery {
     private final KonserRepository konserRepo;
     private final PembayaranRepository pembayaranRepo;
     private final TransaksiRepository transaksiRepo;
-    private final ETicketRepository eTicketRepo;
+    private final TiketCetakRepository tiketCetakRepo;
     private final PaymentGateway gateway;
     private final int maksKursi;
 
     public PemesananQuery(PemesananRepository pemesananRepo, KursiPesananRepository kursiRepo,
                           TiketRepository tiketRepo, KonserRepository konserRepo,
                           PembayaranRepository pembayaranRepo, TransaksiRepository transaksiRepo,
-                          ETicketRepository eTicketRepo, PaymentGateway gateway,
+                          TiketCetakRepository tiketCetakRepo, PaymentGateway gateway,
                           @Value("${ticketing.max-seats-per-order:6}") int maksKursi) {
         this.pemesananRepo = pemesananRepo;
         this.kursiRepo = kursiRepo;
@@ -56,7 +56,7 @@ public class PemesananQuery {
         this.konserRepo = konserRepo;
         this.pembayaranRepo = pembayaranRepo;
         this.transaksiRepo = transaksiRepo;
-        this.eTicketRepo = eTicketRepo;
+        this.tiketCetakRepo = tiketCetakRepo;
         this.gateway = gateway;
         this.maksKursi = maksKursi;
     }
@@ -103,13 +103,16 @@ public class PemesananQuery {
         }
         boolean bisaBayar = menunggu && bayar == null;
         boolean bisaBatal = menunggu && (trx == null || trx.status() == StatusTransaksi.GAGAL);
-        List<String> kode = p.status() == StatusPesanan.DIBAYAR ? eTicketRepo.kodeByPemesanan(idPemesanan) : List.of();
+        List<PesananTampil.TiketTampil> tiketTerbit = p.status() == StatusPesanan.DIBAYAR
+                ? tiketCetakRepo.byPemesanan(idPemesanan).stream()
+                        .map(t -> new PesananTampil.TiketTampil(t.kode(), t.nomorKursi())).toList()
+                : List.of();
         return new PesananTampil(p.idPemesanan(), p.status().dbValue(), menunggu,
                 p.status() == StatusPesanan.DIBATALKAN, p.status() == StatusPesanan.DIBAYAR,
                 pertama.namaKonser(), Tampilan.tanggal(pertama.tanggal()), pertama.lokasi(), pertama.kategori(),
                 detail.stream().map(BarisDetail::nomor).toList(), Tampilan.rupiah(pertama.harga()), p.jumlah(),
                 Tampilan.rupiah(p.subtotal()), Tampilan.rupiah(p.potongan()), Tampilan.rupiah(p.total()),
                 batas == null ? null : Tampilan.tanggal(batas),
-                bisaBayar, bisaBatal, tampilBayar, kode);
+                bisaBayar, bisaBatal, tampilBayar, tiketTerbit);
     }
 }

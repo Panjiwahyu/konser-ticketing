@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Periksa Transaksi')}"></head>
+<body>
+<div class="frame">
+  <header th:replace="~{fragments/layout :: topbar}"></header>
+  <nav th:replace="~{fragments/layout :: adminnav('verifikasi')}"></nav>
+  <main>
+    <section class="sec">
+      <a th:href="@{/admin/verifikasi}" class="lbl" style="text-decoration:none">&larr; Daftar validasi</a>
+      <h1 class="h-disp" style="margin:14px 0 20px" th:text="'Transaksi #' + ${r.idTransaksi()}">Transaksi</h1>
+
+      <div class="alert s" role="status" th:if="${pesan}" th:text="${pesan}">Pesan</div>
+      <div class="alert e" role="alert" th:if="${galat}" th:text="${galat}">Galat</div>
+
+      <p>
+        <span class="badge b-warn" th:if="${r.bisaDiputuskan()}" th:text="${r.statusTransaksi()}">Perlu Verifikasi</span>
+        <span class="badge b-ok" th:if="${!r.bisaDiputuskan() and r.statusTransaksi() == 'Sukses'}" th:text="${r.statusTransaksi()}">Sukses</span>
+        <span class="badge b-err" th:if="${!r.bisaDiputuskan() and r.statusTransaksi() != 'Sukses'}" th:text="${r.statusTransaksi()}">Gagal</span>
+      </p>
+
+      <dl class="kv" style="max-width:720px;margin-top:14px">
+        <dt>Pesanan</dt><dd th:text="'#' + ${r.idPemesanan()} + ' (' + ${r.statusPesanan()} + ')'">-</dd>
+        <dt>Pelanggan</dt><dd th:text="${r.pelanggan()} + ' (' + ${r.email()} + ')'">-</dd>
+        <dt>Konser</dt><dd th:text="${r.konser()}">-</dd>
+        <dt>Kursi</dt><dd th:text="${r.kursi()}">-</dd>
+        <dt>Total bayar</dt><dd><b th:text="${r.total()}">-</b></dd>
+        <dt>Metode</dt><dd th:text="${r.metode()}">-</dd>
+        <dt>Referensi</dt><dd th:text="${r.referensi()}">-</dd>
+        <dt>Dibuat</dt><dd th:text="${r.tanggal()}">-</dd>
+        <dt>Alasan verifikasi</dt><dd th:text="${r.alasan()}">-</dd>
+        <dt>Status gateway</dt><dd><span class="badge" th:classappend="${r.kelasGateway()}" th:text="${r.statusGateway()}">-</span></dd>
+      </dl>
+
+      <div class="alert e" role="alert" th:if="${r.bisaDiputuskan() and r.pesananBatal()}" style="max-width:720px">
+        Pesanan ini sudah dibatalkan karena batas waktu. Bila disetujui, kursi hanya terjual jika semuanya masih tersedia.
+        Bila ditolak, pengembalian dana (bila pelanggan sudah membayar) dilakukan manual di luar sistem.
+      </div>
+
+      <div th:if="${r.bisaDiputuskan()}" style="margin-top:22px;max-width:720px">
+        <h2 class="h-sec" style="margin-bottom:10px">Keputusan</h2>
+        <form th:action="@{/admin/verifikasi/{id}/setuju(id=${r.idTransaksi()})}" method="post" style="margin-bottom:18px">
+          <label for="catatan-setuju" class="lbl">Catatan (opsional)</label>
+          <input id="catatan-setuju" name="catatan" type="text" maxlength="100" style="width:100%;margin:6px 0 10px">
+          <button class="btn pri" type="submit">Setujui pembayaran</button>
+        </form>
+        <form th:action="@{/admin/verifikasi/{id}/tolak(id=${r.idTransaksi()})}" method="post">
+          <label for="catatan-tolak" class="lbl">Catatan penolakan (wajib)</label>
+          <input id="catatan-tolak" name="catatan" type="text" maxlength="100" required style="width:100%;margin:6px 0 10px">
+          <button class="btn" type="submit">Tolak pembayaran</button>
+        </form>
+      </div>
+
+      <div th:unless="${#lists.isEmpty(r.keputusan())}" style="margin-top:26px">
+        <h2 class="h-sec" style="margin-bottom:10px">Riwayat keputusan</h2>
+        <div class="tw">
+          <table class="rtable">
+            <thead><tr><th>Waktu</th><th>Admin</th><th>Keputusan</th><th>Gateway saat itu</th><th>Catatan</th></tr></thead>
+            <tbody>
+              <tr th:each="k : ${r.keputusan()}">
+                <td data-l="Waktu" th:text="${k.waktu()}">-</td>
+                <td data-l="Admin" th:text="${k.admin()}">-</td>
+                <td data-l="Keputusan"><span class="badge" th:classappend="${k.hasil() == 'Setuju'} ? 'b-ok' : 'b-err'" th:text="${k.hasil()}">Setuju</span></td>
+                <td data-l="Gateway saat itu" th:text="${k.statusGateway()}">-</td>
+                <td data-l="Catatan" th:text="${k.catatan()}">-</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+</div>
+</body>
+</html>
