@@ -158,13 +158,13 @@ public class KonserService {
     private static KonserItem keItem(KonserRingkasan r) {
         Konser k = r.konser();
         String harga = r.hargaMulai() == null ? "Belum ada tiket" : "Mulai " + Tampilan.rupiah(r.hargaMulai());
-        return new KonserItem(k.idKonser(), k.nama(), Tampilan.tanggal(k.tanggal()), k.lokasi(),
+        return new KonserItem(k.idKonser(), k.nama(), Tampilan.tanggal(k.tanggal()), Tampilan.tanggalPendek(k.tanggal()), k.lokasi(),
                 k.status() == StatusKonser.AKTIF, harga, r.sisa());
     }
 
     private KonserDetail keDetail(Konser k) {
         List<TiketItem> tiket = tiketRepo.findByKonser(k.idKonser()).stream().map(this::keTiketItem).toList();
-        return new KonserDetail(k.idKonser(), k.nama(), Tampilan.tanggal(k.tanggal()), k.lokasi(),
+        return new KonserDetail(k.idKonser(), k.nama(), Tampilan.tanggal(k.tanggal()), Tampilan.tanggalPendek(k.tanggal()), k.lokasi(),
                 k.status() == StatusKonser.AKTIF, tiket);
     }
 

@@ -4,12 +4,56 @@
 <body>
 <div class="frame">
   <header th:replace="~{fragments/layout :: topbar}"></header>
-  <main>
-    <section class="hero"><div class="hero-in"><h1 class="fit" style="font-size:clamp(48px,15vw,220px)">KONSER</h1></div></section>
+  <main id="main">
+    <section class="hero" style="--hbg:var(--sage)"><div class="hero-in"><h1 class="fit" data-max="420">AMBYARRR</h1></div></section>
+    <section style="background:var(--green);border-bottom:1px solid var(--line);padding:clamp(24px,5vw,56px) var(--gut);display:grid;place-items:center">
+      <div style="width:min(560px,86%)"><th:block th:replace="~{fragments/art :: svg('kaset')}"></th:block></div>
+    </section>
     <div class="tagline">Tiket konser, tanpa ribet.</div>
+
+    <section class="split" style="background:var(--olive)" th:if="${unggulan != null}">
+      <div>
+        <span class="lbl">Konser terdekat</span>
+        <h2 class="h-disp" style="margin:10px 0 14px" th:text="${unggulan.nama()}">Nama konser</h2>
+        <dl class="kv">
+          <dt>Tanggal</dt><dd th:text="${unggulan.tanggal()}">-</dd>
+          <dt>Lokasi</dt><dd th:text="${unggulan.lokasi()}">-</dd>
+          <dt>Harga</dt><dd class="px" style="font-size:22px" th:text="${unggulan.hargaMulai()}">-</dd>
+        </dl>
+        <div style="margin-top:22px">
+          <a class="btn pri" th:href="@{/konser/{id}(id=${unggulan.id()})}">Lihat detail <th:block th:replace="~{fragments/art :: icon('arrow')}"></th:block></a>
+        </div>
+      </div>
+      <div style="background:var(--mint);display:grid;place-items:center">
+        <div style="width:min(340px,80%);border:1px solid var(--line);padding:24px" th:style="'width:min(340px,80%);border:1px solid var(--line);padding:24px;background:' + ${unggulan.latarArt()}">
+          <th:block th:replace="~{fragments/art :: svg(${unggulan.ilustrasi()})}"></th:block>
+        </div>
+      </div>
+    </section>
+
     <section class="sec">
-      <p th:if="${currentUser != null}">Halo, <b th:text="${currentUser.nama}">Nama</b>. Daftar konser akan tersedia di tahap berikutnya.</p>
-      <p th:if="${currentUser == null}">Silakan masuk atau daftar untuk mulai memesan tiket.</p>
+      <div class="sec-h">
+        <h2 class="h-disp">Konser mendatang</h2>
+        <a class="btn" th:href="@{/konser}">Lihat semua <th:block th:replace="~{fragments/art :: icon('arrow')}"></th:block></a>
+      </div>
+      <div class="empty" th:if="${#lists.isEmpty(mendatang)}">
+        <div class="px">0.0</div>
+        <h3 class="h2" style="margin:8px 0 6px">Belum ada konser</h3>
+        <p class="muted">Konser akan muncul di sini setelah admin menambahkannya.</p>
+      </div>
+      <div class="grid" th:unless="${#lists.isEmpty(mendatang)}">
+        <th:block th:each="k : ${mendatang}"><th:block th:replace="~{fragments/kartu :: kartu(${k})}"></th:block></th:block>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec" style="padding-bottom:0;border-bottom:0"><h2 class="h-disp">Cara beli</h2></div>
+      <div class="steps" style="margin-top:22px">
+        <div><div class="n">0.1</div><h3 style="margin:8px 0 4px;font-size:15px;text-transform:uppercase;letter-spacing:.06em">Pilih konser</h3><p class="muted">Cari berdasarkan nama atau lokasi.</p></div>
+        <div><div class="n">0.2</div><h3 style="margin:8px 0 4px;font-size:15px;text-transform:uppercase;letter-spacing:.06em">Pilih tiket &amp; kursi</h3><p class="muted">Kategori tiket dan kursi yang masih tersedia.</p></div>
+        <div><div class="n">0.3</div><h3 style="margin:8px 0 4px;font-size:15px;text-transform:uppercase;letter-spacing:.06em">Checkout &amp; bayar</h3><p class="muted">Pakai kode promo, lalu bayar lewat payment gateway.</p></div>
+        <div><div class="n">0.4</div><h3 style="margin:8px 0 4px;font-size:15px;text-transform:uppercase;letter-spacing:.06em">Terima e-ticket</h3><p class="muted">Terbit otomatis setelah pembayaran berhasil.</p></div>
+      </div>
     </section>
   </main>
   <footer th:replace="~{fragments/layout :: footer}"></footer>

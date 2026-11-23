@@ -4,40 +4,48 @@
 <body>
 <div class="frame">
   <header th:replace="~{fragments/layout :: topbar}"></header>
-  <main>
-    <section class="sec">
-      <a th:href="@{/konser/{id}(id=${peta.idKonser()})}" class="lbl" style="text-decoration:none">&larr; Detail konser</a>
-      <h1 class="h-disp" style="margin:14px 0 6px" th:text="${peta.namaKonser()}">Konser</h1>
-      <p><b th:text="${peta.kategori()}">VIP</b> &middot; <span th:text="${peta.harga()}">Rp 0</span> per kursi
-         &middot; <span th:text="${peta.tersedia()}">0</span> kursi tersedia</p>
-
-      <div class="alert s" role="status" th:if="${pesan}" th:text="${pesan}" style="margin-top:14px">Pesan</div>
-      <div class="alert e" role="alert" th:if="${galat}" th:text="${galat}" style="margin-top:14px">Galat</div>
-
-      <div class="legend" aria-hidden="true">
-        <span><i class="a"></i>Tersedia</span><span><i class="b"></i>Dipilih</span><span><i class="c"></i>Tidak tersedia</span>
+  <main id="main">
+    <section class="hero" style="--hbg:var(--olive)"><div class="hero-in"><h1 class="fit" data-max="200">KURSI</h1></div></section>
+    <form th:action="@{/pesanan}" method="post" data-kursi th:data-jumlah="${jumlah}" th:data-maks="${peta.maksKursi()}">
+      <input type="hidden" name="idKonser" th:value="${peta.idKonser()}">
+      <input type="hidden" name="idTiket" th:value="${peta.idTiket()}">
+      <div class="split" style="grid-template-columns:1.4fr 1fr;border-bottom:1px solid var(--line)">
+        <div style="background:var(--sage)">
+          <div class="alert s" role="status" th:if="${pesan}" th:text="${pesan}" style="margin-bottom:14px">Pesan</div>
+          <div class="alert e" role="alert" th:if="${galat}" th:text="${galat}" style="margin-bottom:14px">Galat</div>
+          <div class="stage">PANGGUNG</div>
+          <div class="seats" role="group" aria-label="Pilih kursi">
+            <label class="seat-pick" th:each="k : ${peta.kursi()}">
+              <input type="checkbox" name="kursi" th:value="${k.id()}" th:disabled="${!k.tersedia()}"
+                     th:attr="aria-label=${'Kursi ' + k.nomor()}">
+              <span th:text="${k.nomor()}">001</span>
+            </label>
+          </div>
+          <div class="legend" aria-hidden="true">
+            <span><i class="a"></i>Tersedia</span><span><i class="b"></i>Dipilih</span><span><i class="c"></i>Terisi</span>
+          </div>
+        </div>
+        <div style="background:var(--mint)">
+          <span class="lbl">Ringkasan</span>
+          <h2 class="h2" style="margin:8px 0 14px" th:text="${peta.namaKonser()}">Konser</h2>
+          <dl class="kv">
+            <dt>Kategori</dt><dd th:text="${peta.kategori()}">VIP</dd>
+            <dt>Harga</dt><dd th:text="${peta.harga()} + ' / kursi'">Rp 0</dd>
+            <dt>Tersedia</dt><dd th:text="${peta.tersedia()} + ' kursi'">0</dd>
+            <dt>Dipilih</dt><dd><b class="px" style="font-size:20px" data-out="dipilih">0</b><span data-out="target"></span> kursi</dd>
+          </dl>
+          <div class="field" style="margin-top:18px">
+            <label for="promo">Kode promo (opsional)</label>
+            <input class="in" id="promo" name="promo" type="text" style="text-transform:uppercase" autocomplete="off">
+          </div>
+          <div class="row" style="margin-top:22px">
+            <a class="btn ghost" th:href="@{/konser/{id}(id=${peta.idKonser()})}">Kembali</a>
+            <button class="btn pri" type="submit" data-submit>Pesan sekarang <th:block th:replace="~{fragments/art :: icon('arrow')}"></th:block></button>
+          </div>
+          <p class="hint" style="margin-top:10px" data-out="petunjuk" th:text="'Maksimal ' + ${peta.maksKursi()} + ' kursi per pesanan. Kursi ditahan selama batas waktu pembayaran.'">Info</p>
+        </div>
       </div>
-
-      <form th:action="@{/pesanan}" method="post">
-        <input type="hidden" name="idKonser" th:value="${peta.idKonser()}">
-        <input type="hidden" name="idTiket" th:value="${peta.idTiket()}">
-
-        <div class="seats" role="group" aria-label="Pilih kursi">
-          <label class="seat-pick" th:each="k : ${peta.kursi()}">
-            <input type="checkbox" name="kursi" th:value="${k.id()}" th:disabled="${!k.tersedia()}"
-                   th:attr="aria-label=${'Kursi ' + k.nomor()}">
-            <span th:text="${k.nomor()}">001</span>
-          </label>
-        </div>
-        <p class="hint" style="margin-top:14px" th:text="'Maksimal ' + ${peta.maksKursi()} + ' kursi per pesanan. Kursi ditahan selama batas waktu pembayaran.'">Info</p>
-
-        <div class="field" style="max-width:420px;margin-top:20px">
-          <label for="promo">Kode promo (opsional)</label>
-          <input class="in" id="promo" name="promo" type="text" style="text-transform:uppercase" autocomplete="off">
-        </div>
-        <button class="btn pri" type="submit">Pesan sekarang</button>
-      </form>
-    </section>
+    </form>
   </main>
   <footer th:replace="~{fragments/layout :: footer}"></footer>
 </div>

@@ -4,44 +4,70 @@
 <body>
 <div class="frame">
   <header th:replace="~{fragments/layout :: topbar}"></header>
-  <main>
-    <section class="sec" style="background:var(--olive)">
-      <a th:href="@{/konser}" class="lbl" style="text-decoration:none">&larr; Semua konser</a>
-      <h1 class="h-disp" style="margin:16px 0 14px;font-size:clamp(28px,5vw,54px);line-height:1.05" th:text="${konser.nama()}">Nama</h1>
-      <dl class="kv">
-        <dt>Tanggal</dt><dd th:text="${konser.tanggal()}">-</dd>
-        <dt>Lokasi</dt><dd th:text="${konser.lokasi()}">-</dd>
-      </dl>
-    </section>
+  <main id="main">
+    <div class="split" style="border-bottom:1px solid var(--line)">
+      <div style="background:var(--olive)">
+        <a th:href="@{/konser}" class="lbl" style="text-decoration:none">&larr; Semua konser</a>
+        <div class="hero-in" style="margin:18px 0 6px">
+          <h1 class="h-disp" style="font-size:clamp(28px,5vw,54px);line-height:1.05" th:text="${konser.nama()}">Nama konser</h1>
+        </div>
+        <div style="margin:20px 0;border:1px solid var(--line);padding:22px;max-width:420px" th:style="'margin:20px 0;border:1px solid var(--line);padding:22px;max-width:420px;background:' + ${konser.latarArt()}">
+          <th:block th:replace="~{fragments/art :: svg(${konser.ilustrasi()})}"></th:block>
+        </div>
+        <dl class="kv">
+          <dt>Tanggal</dt><dd><span th:text="${konser.tanggal()}">-</span> <span class="px muted" th:text="'(' + ${konser.tanggalPendek()} + ')'"></span></dd>
+          <dt>Lokasi</dt><dd th:text="${konser.lokasi()}">-</dd>
+          <dt>Kursi tersisa</dt><dd class="px" style="font-size:20px" th:text="${konser.sisaTotal()}">0</dd>
+        </dl>
+      </div>
 
-    <section class="sec">
-      <h2 class="h-disp" style="margin-bottom:18px">Kategori tiket</h2>
-      <div class="empty" th:if="${#lists.isEmpty(konser.tiket())}">
-        <p class="muted">Kategori tiket belum tersedia.</p>
+      <div style="background:var(--mint)">
+        <span class="lbl">Pilih tiket</span>
+
+        <div class="empty" th:if="${#lists.isEmpty(konser.tiket()) or konser.sisaTotal() == 0}" style="margin-top:14px">
+          <div class="px">0.0</div>
+          <h3 class="h2" style="margin:8px 0 6px" th:text="${#lists.isEmpty(konser.tiket())} ? 'Tiket belum tersedia' : 'Tiket habis'">Tiket habis</h3>
+          <p class="muted" style="margin-bottom:16px">Silakan lihat konser lain.</p>
+          <a class="btn pri" th:href="@{/konser}">Cari konser lain</a>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(konser.tiket()) or konser.sisaTotal() == 0}"
+             data-beli th:data-maks="${maksKursi}">
+          <div class="stack" style="margin:14px 0 20px" role="radiogroup" aria-label="Kategori tiket">
+            <label class="radio-card" th:each="t, st : ${konser.tiket()}" th:classappend="${t.sisa() == 0} ? 'off'">
+              <input type="radio" name="tiket" th:value="${t.id()}" th:checked="${t.id() == konser.idTiketPertama()}"
+                     th:disabled="${t.sisa() == 0}"
+                     th:data-harga="${t.hargaAngka().longValue()}" th:data-sisa="${t.sisa()}"
+                     th:data-url="@{/konser/{k}/tiket/{t}/kursi(k=${konser.id()},t=${t.id()})}">
+              <span style="flex:1;min-width:0">
+                <b style="text-transform:uppercase;letter-spacing:.06em" th:text="${t.kategori()}">VIP</b><br>
+                <span class="muted" style="font-size:12.5px" th:text="${t.sisa() == 0} ? 'Habis' : ${t.sisa()} + ' kursi tersisa'">0 kursi tersisa</span>
+              </span>
+              <span class="px" style="font-size:20px" th:text="${t.harga()}">Rp 0</span>
+            </label>
+          </div>
+
+          <div class="row sp" style="margin-bottom:18px">
+            <div>
+              <span class="lbl">Jumlah tiket</span>
+              <div style="margin-top:8px" class="stepper">
+                <button type="button" data-qty="-1" aria-label="Kurangi"><th:block th:replace="~{fragments/art :: icon('minus')}"></th:block></button>
+                <output aria-live="polite" data-out="qty">1</output>
+                <button type="button" data-qty="1" aria-label="Tambah"><th:block th:replace="~{fragments/art :: icon('plus')}"></th:block></button>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <span class="lbl">Subtotal</span>
+              <div class="px" style="font-size:26px" data-out="subtotal">Rp 0</div>
+            </div>
+          </div>
+
+          <a class="btn pri" href="#" data-aksi="kursi">Pilih kursi <th:block th:replace="~{fragments/art :: icon('arrow')}"></th:block></a>
+          <p class="hint" style="margin-top:10px" th:if="${currentUser == null}">Anda perlu masuk sebelum memilih kursi.</p>
+          <p class="hint" style="margin-top:10px" th:text="'Maksimal ' + ${maksKursi} + ' tiket per pesanan. Kursi ditahan sementara sampai batas waktu pembayaran.'">Info</p>
+        </div>
       </div>
-      <div class="tw" th:unless="${#lists.isEmpty(konser.tiket())}">
-        <table class="rtable">
-          <thead><tr><th>Kategori</th><th class="r">Harga</th><th class="r">Sisa kursi</th><th>Status</th><th>Pesan</th></tr></thead>
-          <tbody>
-            <tr th:each="t : ${konser.tiket()}">
-              <td data-l="Kategori"><b th:text="${t.kategori()}">VIP</b></td>
-              <td data-l="Harga" class="r tnum" th:text="${t.harga()}">Rp 0</td>
-              <td data-l="Sisa kursi" class="r tnum" th:text="${t.sisa()} + ' / ' + ${t.kuota()}">0 / 0</td>
-              <td data-l="Status">
-                <span class="badge b-off" th:if="${t.sisa() == 0}">Habis</span>
-                <span class="badge b-ok" th:if="${t.sisa() > 0}">Tersedia</span>
-              </td>
-              <td data-l="Pesan">
-                <a class="btn sm pri" th:if="${t.sisa() > 0}"
-                   th:href="@{/konser/{k}/tiket/{t}/kursi(k=${konser.id()}, t=${t.id()})}">Pilih kursi</a>
-                <span th:unless="${t.sisa() > 0}">-</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="hint" style="margin-top:16px">Klik Pilih kursi untuk memilih kursi dan memesan. Kursi ditahan sementara sampai batas waktu pembayaran.</p>
-    </section>
+    </div>
   </main>
   <footer th:replace="~{fragments/layout :: footer}"></footer>
 </div>

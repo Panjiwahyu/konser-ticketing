@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Kartu konser. Pemakaian: th:replace="~{fragments/kartu :: kartu(${k})}" -->
+<a class="card" th:fragment="kartu(k)" th:href="@{/konser/{id}(id=${k.id()})}"
+   th:style="'--cbg:' + ${k.latarKartu()} + ';--abg:' + ${k.latarArt()}" th:attr="aria-label=${k.nama()}">
+  <div class="top">
+    <span class="lbl" th:text="${k.hargaMulai()}">Mulai Rp 0</span>
+    <span class="badge b-off" th:if="${k.sisa() == 0}">Habis</span>
+    <span class="badge b-warn" th:if="${k.sisa() > 0 and k.sisa() <= 15}" th:text="'Sisa ' + ${k.sisa()}">Sisa</span>
+  </div>
+  <div class="num" th:text="${k.tanggalPendek()}">28.NOV</div>
+  <div class="ttl" th:text="${k.nama()}">Nama konser</div>
+  <div class="art"><th:block th:replace="~{fragments/art :: svg(${k.ilustrasi()})}"></th:block><span class="sq"><th:block th:replace="~{fragments/art :: icon('arrow')}"></th:block></span></div>
+  <div class="meta"><th:block th:replace="~{fragments/art :: icon('pin')}"></th:block><span th:text="${k.lokasi()}">Lokasi</span></div>
+</a>
+</body>
+</html>

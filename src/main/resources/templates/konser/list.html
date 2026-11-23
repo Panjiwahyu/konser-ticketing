@@ -4,15 +4,18 @@
 <body>
 <div class="frame">
   <header th:replace="~{fragments/layout :: topbar}"></header>
-  <main>
-    <section class="hero" style="--hbg:var(--cream)"><div class="hero-in"><h1 class="fit" style="font-size:clamp(48px,15vw,220px)">KONSER</h1></div></section>
+  <main id="main">
+    <section class="hero" style="--hbg:var(--cream)"><div class="hero-in"><h1 class="fit" data-max="300">KONSER</h1></div></section>
     <section class="sec" style="background:var(--sage)">
       <form th:action="@{/konser}" method="get" class="filters">
         <div class="field grow">
           <label for="q">Cari konser</label>
-          <input class="in" id="q" name="q" type="search" th:value="${q}" placeholder="Nama konser atau lokasi" autocomplete="off">
+          <div class="sbox">
+            <th:block th:replace="~{fragments/art :: icon('search')}"></th:block>
+            <input class="in" id="q" name="q" type="search" th:value="${q}" placeholder="Nama konser atau lokasi" autocomplete="off">
+          </div>
         </div>
-        <button class="btn pri" type="submit">Cari</button>
+        <div class="field" style="flex:0 0 auto"><label>&nbsp;</label><button class="btn pri" type="submit">Cari</button></div>
       </form>
 
       <p class="muted" style="margin-bottom:14px" th:text="${halaman.total()} + ' konser ditemukan'">0 konser</p>
@@ -25,18 +28,7 @@
       </div>
 
       <div class="grid" th:unless="${#lists.isEmpty(halaman.item())}">
-        <a class="card" th:each="k : ${halaman.item()}" th:href="@{/konser/{id}(id=${k.id()})}" style="--cbg:var(--blush);--abg:var(--sky)">
-          <div class="top">
-            <span class="lbl">Konser</span>
-            <span class="badge b-off" th:if="${k.sisa() == 0}">Habis</span>
-            <span class="badge b-warn" th:if="${k.sisa() > 0 and k.sisa() <= 15}" th:text="'Sisa ' + ${k.sisa()}">Sisa</span>
-          </div>
-          <div class="ttl" th:text="${k.nama()}">Nama konser</div>
-          <div class="art"><span class="px" style="font-size:36px">KONSER</span></div>
-          <div class="meta"><span th:text="${k.tanggal()}">Tanggal</span></div>
-          <div class="meta"><span th:text="${k.lokasi()}">Lokasi</span></div>
-          <div class="px" style="font-size:18px" th:text="${k.hargaMulai()}">Mulai Rp 0</div>
-        </a>
+        <th:block th:each="k : ${halaman.item()}"><th:block th:replace="~{fragments/kartu :: kartu(${k})}"></th:block></th:block>
       </div>
 
       <div th:replace="~{fragments/layout :: pager(${halaman}, '/konser', ${q})}"></div>
