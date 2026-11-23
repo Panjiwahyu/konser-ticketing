@@ -72,12 +72,21 @@
         </div>
       </div>
 
-      <div th:if="${p.dibayar() and !p.kodeTiket().isEmpty()}" style="margin-top:22px;max-width:720px">
-        <h2 class="h-sec" style="margin-bottom:10px">E-ticket</h2>
-        <ul>
-          <li th:each="k, st : ${p.kodeTiket()}"><code th:text="${k}">TKT-...</code> &mdash; kursi <span th:text="${p.nomorKursi()[st.index]}"></span></li>
-        </ul>
-        <span class="hint">Unduh tiket (QR dan PDF) tersedia pada tahap berikutnya.</span>
+      <div th:if="${p.dibayar() and !p.tiket().isEmpty()}" style="margin-top:26px">
+        <h2 class="h-sec" style="margin-bottom:12px">E-ticket</h2>
+        <div class="grid">
+          <article class="card" th:each="t : ${p.tiket()}" style="--cbg:#fff;--abg:#fff;cursor:default">
+            <div class="top"><span class="lbl">Kursi</span><span class="badge b-ok">Terbit</span></div>
+            <div class="num" th:text="${t.nomorKursi()}">B-07</div>
+            <img th:src="@{/tiket/{k}/qr.svg(k=${t.kode()})}" th:alt="'Kode QR tiket ' + ${t.kode()}"
+                 width="180" height="180" style="display:block;margin:10px auto;max-width:100%;height:auto;border:1px solid var(--line)">
+            <div class="meta" style="justify-content:center"><code th:text="${t.kode()}">TKT-...</code></div>
+            <div style="margin-top:12px;text-align:center">
+              <a class="btn pri" th:href="@{/tiket/{k}/pdf(k=${t.kode()})}">Unduh PDF</a>
+            </div>
+          </article>
+        </div>
+        <p class="hint" style="margin-top:12px">Satu kode berlaku untuk satu kursi. Jangan bagikan kode kepada orang lain.</p>
       </div>
 
       <div th:if="${p.bisaBatal()}" style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
