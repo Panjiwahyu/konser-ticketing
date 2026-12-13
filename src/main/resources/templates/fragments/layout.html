@@ -21,8 +21,7 @@
   <div class="bar-r">
     <nav class="bar-links" aria-label="Menu utama">
       <a th:href="@{/konser}">Konser</a>
-      <a th:if="${currentUser != null}" th:href="@{/pesanan}">Pesanan Saya</a>
-      <a th:if="${currentUser != null and currentUser.admin}" th:href="@{/admin}">Panel Admin</a>
+      <a th:if="${currentUser != null and not currentUser.admin}" th:href="@{/pesanan}">Pesanan Saya</a>      <a th:if="${currentUser != null and currentUser.admin}" th:href="@{/admin}">Panel Admin</a>
       <form th:if="${currentUser != null}" th:action="@{/logout}" method="post" style="display:inline;margin:0">
         <button type="submit">Keluar</button>
       </form>
@@ -41,8 +40,7 @@
       <a th:href="@{/}">Beranda <th:block th:replace="~{fragments/art :: icon('arrow')}"></th:block></a>
       <a th:href="@{/konser}">Konser <th:block th:replace="~{fragments/art :: icon('arrow')}"></th:block></a>
       <a th:if="${currentUser != null}" th:href="@{/pesanan}">Pesanan Saya <th:block th:replace="~{fragments/art :: icon('arrow')}"></th:block></a>
-      <a th:if="${currentUser != null and currentUser.admin}" th:href="@{/admin}">Panel Admin <th:block th:replace="~{fragments/art :: icon('arrow')}"></th:block></a>
-      <a th:if="${currentUser == null}" th:href="@{/login}">Masuk <th:block th:replace="~{fragments/art :: icon('arrow')}"></th:block></a>
+      <a th:if="${currentUser != null and not currentUser.admin}" th:href="@{/pesanan}">Pesanan Saya <th:block th:replace="~{fragments/art :: icon('arrow')}"></th:block></a>      <a th:if="${currentUser == null}" th:href="@{/login}">Masuk <th:block th:replace="~{fragments/art :: icon('arrow')}"></th:block></a>
       <a th:if="${currentUser == null}" th:href="@{/register}">Daftar <th:block th:replace="~{fragments/art :: icon('arrow')}"></th:block></a>
       <form th:if="${currentUser != null}" th:action="@{/logout}" method="post" style="margin:0;display:contents">
         <button type="submit">Keluar <th:block th:replace="~{fragments/art :: icon('arrow')}"></th:block></button>

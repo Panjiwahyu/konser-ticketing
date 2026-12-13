@@ -5,96 +5,158 @@
 <div class="frame">
   <header th:replace="~{fragments/layout :: topbar}"></header>
   <main>
-    <section class="sec">
-      <a th:href="@{/konser}" class="lbl" style="text-decoration:none">&larr; Semua konser</a>
-      <h1 class="h-disp" style="margin:14px 0 20px" th:text="'Pesanan #' + ${p.id()}">Pesanan</h1>
-
-      <div class="alert s" role="status" th:if="${pesan}" th:text="${pesan}">Pesan</div>
-      <div class="alert e" role="alert" th:if="${galat}" th:text="${galat}">Galat</div>
-
-      <p>
-        <span class="badge b-ok" th:if="${p.dibayar()}" th:text="${p.status()}">Dibayar</span>
-        <span class="badge b-off" th:if="${p.dibatalkan()}" th:text="${p.status()}">Dibatalkan</span>
-        <span class="badge" th:if="${p.menunggu()}" th:text="${p.status()}">Menunggu Pembayaran</span>
-      </p>
-
-      <dl class="kv" style="max-width:720px;margin-top:14px">
-        <dt>Konser</dt><dd th:text="${p.namaKonser()}">-</dd>
-        <dt>Tanggal</dt><dd th:text="${p.tanggal()}">-</dd>
-        <dt>Lokasi</dt><dd th:text="${p.lokasi()}">-</dd>
-        <dt>Kategori</dt><dd th:text="${p.kategori()}">-</dd>
-        <dt>Kursi</dt><dd th:text="${#strings.listJoin(p.nomorKursi(), ', ')}">-</dd>
-        <dt>Harga satuan</dt><dd th:text="${p.hargaSatuan()}">-</dd>
-        <dt>Subtotal</dt><dd th:text="${p.subtotal()}">-</dd>
-        <dt>Potongan</dt><dd th:text="${p.potongan()}">-</dd>
-        <dt>Total bayar</dt><dd><b th:text="${p.total()}">-</b></dd>
-        <dt th:if="${p.menunggu() and p.batasBayar() != null}">Bayar sebelum</dt>
-        <dd th:if="${p.menunggu() and p.batasBayar() != null}" th:text="${p.batasBayar()}">-</dd>
-      </dl>
-
-      <!-- pembayaran -->
-      <div th:if="${p.bisaBayar()}" style="margin-top:22px;max-width:720px">
-        <h2 class="h-sec" style="margin-bottom:10px">Pembayaran</h2>
-        <form th:action="@{/pesanan/{id}/bayar(id=${p.id()})}" method="post" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-          <label for="metode" class="lbl">Metode</label>
-          <select id="metode" name="metode" required>
-            <option value="QRIS">QRIS</option>
-            <option value="Virtual Account">Virtual Account</option>
-          </select>
-          <button class="btn" type="submit">Bayar sekarang</button>
-        </form>
+    <section class="hero" style="--hbg:var(--olive)">
+      <div class="hero-in">
+        <h1 class="fit" style="font-size:clamp(40px,10vw,140px)" th:text="${p.bisaBayar()} ? 'BAYAR' : 'STATUS'">STATUS</h1>
       </div>
+    </section>
 
-      <div th:if="${p.pembayaran() != null}" style="margin-top:22px;max-width:720px">
-        <h2 class="h-sec" style="margin-bottom:10px">Pembayaran</h2>
-        <dl class="kv">
-          <dt>Metode</dt><dd th:text="${p.pembayaran().metode()}">-</dd>
-          <dt>Referensi</dt><dd th:text="${p.pembayaran().referensi()}">-</dd>
-          <dt>Status transaksi</dt><dd><b th:text="${p.pembayaran().statusTransaksi()}">-</b></dd>
-          <dt th:if="${p.pembayaran().menungguBayar()}" th:text="${p.pembayaran().labelInstruksi()}">Instruksi</dt>
-          <dd th:if="${p.pembayaran().menungguBayar()}"><code th:text="${p.pembayaran().isiInstruksi()}">-</code></dd>
-        </dl>
-        <div class="alert e" role="alert" th:if="${p.pembayaran().perluVerifikasi()}">
-          Pembayaran Anda sedang diverifikasi admin<span th:if="${p.pembayaran().alasan() != null}" th:text="' (' + ${p.pembayaran().alasan()} + ')'"></span>.
-          Kursi tetap ditahan sampai ada keputusan.
-        </div>
-        <div class="alert e" role="alert" th:if="${p.pembayaran().gagal()}">Pembayaran gagal atau kedaluwarsa. Kursi sudah dilepas.</div>
+    <section class="split" style="grid-template-columns:1.2fr 1fr">
+      <!-- kiri: status dan pembayaran -->
+      <div style="background:var(--sage)">
+        <a th:href="@{/pesanan}" class="lbl" style="text-decoration:none">&larr; Pesanan saya</a>
 
-        <!-- Simulator gateway: hanya ada bila ticketing.gateway.simulator-enabled=true -->
-        <div th:if="${p.pembayaran().menungguBayar() and simulator}" style="margin-top:14px">
-          <span class="hint">Simulasi gateway (pengembangan):</span>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-            <form th:each="aksi : ${aksiSimulasi}" th:action="@{/simulasi-gateway/{ref}(ref=${p.pembayaran().referensi()})}" method="post" style="margin:0">
-              <input type="hidden" name="aksi" th:value="${aksi.kode()}">
-              <button class="btn ghost" type="submit" th:text="${aksi.label()}">Aksi</button>
-            </form>
+        <div class="row sp" style="margin:14px 0 16px">
+          <div>
+            <span class="lbl">Pesanan</span>
+            <h2 class="h-disp" style="font-size:24px;margin-top:6px" th:text="'#' + ${p.id()}">#1</h2>
+          </div>
+          <div>
+            <span class="badge b-ok" th:if="${p.dibayar()}" th:text="${p.status()}">Dibayar</span>
+            <span class="badge b-off" th:if="${p.dibatalkan()}" th:text="${p.status()}">Dibatalkan</span>
+            <span class="badge b-info" th:if="${p.menunggu()}" th:text="${p.status()}">Menunggu Pembayaran</span>
           </div>
         </div>
-      </div>
 
-      <div th:if="${p.dibayar() and !p.tiket().isEmpty()}" style="margin-top:26px">
-        <h2 class="h-sec" style="margin-bottom:12px">E-ticket</h2>
-        <div class="grid">
-          <article class="card" th:each="t : ${p.tiket()}" style="--cbg:#fff;--abg:#fff;cursor:default">
-            <div class="top"><span class="lbl">Kursi</span><span class="badge b-ok">Terbit</span></div>
-            <div class="num" th:text="${t.nomorKursi()}">B-07</div>
-            <img th:src="@{/tiket/{k}/qr.svg(k=${t.kode()})}" th:alt="'Kode QR tiket ' + ${t.kode()}"
-                 width="180" height="180" style="display:block;margin:10px auto;max-width:100%;height:auto;border:1px solid var(--line)">
-            <div class="meta" style="justify-content:center"><code th:text="${t.kode()}">TKT-...</code></div>
-            <div style="margin-top:12px;text-align:center">
-              <a class="btn pri" th:href="@{/tiket/{k}/pdf(k=${t.kode()})}">Unduh PDF</a>
-            </div>
-          </article>
+        <div class="alert s" role="status" th:if="${pesan}"><span th:text="${pesan}">Pesan</span></div>
+        <div class="alert e" role="alert" th:if="${galat}"><span th:text="${galat}">Galat</span></div>
+
+        <div class="row" th:if="${p.menunggu() and p.batasBayar() != null}" style="margin-bottom:16px">
+          <span class="lbl">Bayar sebelum</span>
+          <span class="timer tnum" style="font-size:20px" th:text="${p.batasBayar()}">-</span>
         </div>
-        <p class="hint" style="margin-top:12px">Satu kode berlaku untuk satu kursi. Jangan bagikan kode kepada orang lain.</p>
+
+        <!-- belum memilih metode -->
+        <form th:if="${p.bisaBayar()}" th:action="@{/pesanan/{id}/bayar(id=${p.id()})}" method="post">
+          <span class="lbl">Pilih metode pembayaran</span>
+          <div class="stack" style="gap:10px;margin:10px 0 18px">
+            <label class="radio-card">
+              <input type="radio" name="metode" value="QRIS" checked>
+              <span><b>QRIS</b><br><span class="hint">Pindai dengan aplikasi pembayaran apa pun.</span></span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="metode" value="Virtual Account">
+              <span><b>Virtual Account</b><br><span class="hint">Transfer ke nomor virtual account.</span></span>
+            </label>
+          </div>
+          <button class="btn pri" type="submit">Bayar sekarang</button>
+        </form>
+
+        <!-- pembayaran sudah dimulai -->
+        <div th:if="${p.pembayaran() != null}">
+          <div class="panel" th:if="${p.pembayaran().menungguBayar()}" style="margin-bottom:18px">
+            <span class="lbl" th:text="${p.pembayaran().labelInstruksi()}">Instruksi</span>
+            <div class="px" style="font-size:24px;margin:8px 0;overflow-wrap:anywhere" th:text="${p.pembayaran().isiInstruksi()}">-</div>
+            <span class="hint">Metode <b th:text="${p.pembayaran().metode()}">QRIS</b> &middot; referensi <code th:text="${p.pembayaran().referensi()}">-</code></span>
+          </div>
+
+          <dl class="kv" th:unless="${p.pembayaran().menungguBayar()}" style="margin-bottom:18px">
+            <dt>Metode</dt><dd th:text="${p.pembayaran().metode()}">-</dd>
+            <dt>Referensi</dt><dd><code th:text="${p.pembayaran().referensi()}">-</code></dd>
+            <dt>Status</dt><dd><b th:text="${p.pembayaran().statusTransaksi()}">-</b></dd>
+          </dl>
+
+          <div class="alert w" role="alert" th:if="${p.pembayaran().perluVerifikasi()}">
+            <span>Pembayaran Anda sedang diverifikasi admin<span th:if="${p.pembayaran().alasan() != null}" th:text="' (' + ${p.pembayaran().alasan()} + ')'"></span>. Kursi tetap ditahan sampai ada keputusan.</span>
+          </div>
+          <div class="alert e" role="alert" th:if="${p.pembayaran().gagal()}">
+            <span>Pembayaran gagal atau kedaluwarsa. Kursi sudah dilepas.</span>
+          </div>
+
+          <!-- Simulator gateway: hanya ada bila ticketing.gateway.simulator-enabled=true -->
+          <div th:if="${p.pembayaran().menungguBayar() and simulator}">
+            <div class="alert w" role="note"><span>Ini simulasi payment gateway. Pilih hasil pembayaran untuk mencoba alurnya.</span></div>
+            <div class="row">
+              <form th:each="aksi : ${aksiSimulasi}" th:action="@{/simulasi-gateway/{ref}(ref=${p.pembayaran().referensi()})}" method="post" style="margin:0">
+                <input type="hidden" name="aksi" th:value="${aksi.kode()}">
+                <button type="submit" th:text="${aksi.label()}"
+                        th:class="${aksi.kode() == 'sukses'} ? 'btn pri' : (${aksi.kode() == 'gagal'} ? 'btn danger' : 'btn ghost')">Aksi</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div th:if="${p.bisaBatal()}" class="row" style="margin-top:22px">
+          <form th:action="@{/pesanan/{id}/batal(id=${p.id()})}" method="post" style="margin:0">
+            <button class="btn ghost" type="submit">Batalkan pesanan</button>
+          </form>
+          <span class="hint">Kursi dilepas otomatis bila batas waktu terlewati.</span>
+        </div>
       </div>
 
-      <div th:if="${p.bisaBatal()}" style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-        <span class="hint">Kursi dilepas otomatis bila batas waktu terlewati.</span>
-        <form th:action="@{/pesanan/{id}/batal(id=${p.id()})}" method="post" style="margin:0">
-          <button class="btn ghost" type="submit">Batalkan pesanan</button>
-        </form>
+      <!-- kanan: ringkasan dan progres -->
+      <div style="background:var(--mint)">
+        <span class="lbl" th:text="'Ringkasan pesanan #' + ${p.id()}">Ringkasan</span>
+        <div class="sum" style="margin-top:12px"><b th:text="${p.namaKonser()}">Konser</b></div>
+        <div class="sum"><span>Tanggal</span><span th:text="${p.tanggal()}">-</span></div>
+        <div class="sum"><span>Lokasi</span><span th:text="${p.lokasi()}" style="text-align:right">-</span></div>
+        <div class="sum"><span th:text="${p.jumlah()} + ' tiket ' + ${p.kategori()}">1 tiket</span><span class="tnum" th:text="${p.subtotal()}">-</span></div>
+        <div class="sum"><span>Kursi</span><span th:text="${#strings.listJoin(p.nomorKursi(), ', ')}" style="text-align:right">-</span></div>
+        <div class="sum"><span>Potongan</span><span class="tnum" th:text="${p.potongan()}">-</span></div>
+        <div class="sum tot"><span>Total bayar</span><span class="px tnum" th:text="${p.total()}">-</span></div>
+
+        <span class="lbl" style="display:block;margin:26px 0 14px">Progres</span>
+        <ol class="timeline">
+          <li class="done">
+            <span class="dot">&#10003;</span>
+            <div><b>Pesanan dibuat</b><div class="muted" style="font-size:13px">Kursi ditahan untuk Anda.</div></div>
+          </li>
+          <li th:classappend="${p.dibatalkan() or (p.pembayaran() != null and p.pembayaran().gagal())} ? 'bad' : (${p.dibayar() or (p.pembayaran() != null and p.pembayaran().perluVerifikasi())} ? 'done' : 'cur')">
+            <span class="dot">
+              <th:block th:if="${p.dibatalkan() or (p.pembayaran() != null and p.pembayaran().gagal())}">&times;</th:block>
+              <th:block th:if="${p.dibayar() or (p.pembayaran() != null and p.pembayaran().perluVerifikasi())}">&#10003;</th:block>
+              <th:block th:unless="${p.dibatalkan() or p.dibayar() or (p.pembayaran() != null and (p.pembayaran().gagal() or p.pembayaran().perluVerifikasi()))}">2</th:block>
+            </span>
+            <div><b>Pembayaran</b>
+              <div class="muted" style="font-size:13px"
+                   th:text="${p.dibayar() or (p.pembayaran() != null and p.pembayaran().perluVerifikasi())} ? 'Pembayaran diterima' : (${p.dibatalkan() or (p.pembayaran() != null and p.pembayaran().gagal())} ? 'Tidak berhasil' : 'Menunggu pembayaran')">Menunggu pembayaran</div></div>
+          </li>
+          <li th:classappend="${p.dibayar()} ? 'done' : (${p.pembayaran() != null and p.pembayaran().perluVerifikasi()} ? 'cur' : 'pend')">
+            <span class="dot">
+              <th:block th:if="${p.dibayar()}">&#10003;</th:block>
+              <th:block th:unless="${p.dibayar()}">3</th:block>
+            </span>
+            <div><b>Validasi</b>
+              <div class="muted" style="font-size:13px"
+                   th:text="${p.dibayar()} ? 'Pembayaran valid' : (${p.pembayaran() != null and p.pembayaran().perluVerifikasi()} ? 'Menunggu keputusan admin' : 'Belum dimulai')">Belum dimulai</div></div>
+          </li>
+          <li th:classappend="${p.dibayar()} ? 'done' : 'pend'">
+            <span class="dot">
+              <th:block th:if="${p.dibayar()}">&#10003;</th:block>
+              <th:block th:unless="${p.dibayar()}">4</th:block>
+            </span>
+            <div><b>E-ticket</b>
+              <div class="muted" style="font-size:13px" th:text="${p.dibayar()} ? 'Siap diunduh di bawah' : 'Terbit setelah pembayaran valid'">Terbit setelah pembayaran valid</div></div>
+          </li>
+        </ol>
       </div>
+    </section>
+
+    <section class="sec" th:if="${p.dibayar() and !p.tiket().isEmpty()}">
+      <div class="sec-h"><h2 class="h-disp">E-ticket</h2></div>
+      <div class="grid">
+        <article class="card" th:each="t : ${p.tiket()}" style="--cbg:#fff;--abg:#fff;cursor:default">
+          <div class="top"><span class="lbl">Kursi</span><span class="badge b-ok">Terbit</span></div>
+          <div class="num" th:text="${t.nomorKursi()}">B-07</div>
+          <img th:src="@{/tiket/{k}/qr.svg(k=${t.kode()})}" th:alt="'Kode QR tiket ' + ${t.kode()}"
+               width="180" height="180" style="display:block;margin:10px auto;max-width:100%;height:auto;border:1px solid var(--line)">
+          <div class="meta" style="justify-content:center"><code th:text="${t.kode()}">TKT-...</code></div>
+          <div style="margin-top:12px;text-align:center">
+            <a class="btn pri" th:href="@{/tiket/{k}/pdf(k=${t.kode()})}">Unduh PDF</a>
+          </div>
+        </article>
+      </div>
+      <p class="hint" style="margin-top:12px">Satu kode berlaku untuk satu kursi. Jangan bagikan kode kepada orang lain.</p>
     </section>
   </main>
   <footer th:replace="~{fragments/layout :: footer}"></footer>
