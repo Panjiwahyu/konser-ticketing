@@ -69,6 +69,7 @@
   <a th:href="@{/admin/konser}" th:attr="aria-current=${aktif == 'konser'} ? 'page' : null">Kelola Konser</a>
   <a th:href="@{/admin/promo}" th:attr="aria-current=${aktif == 'promo'} ? 'page' : null">Kelola Promo</a>
   <a th:href="@{/admin/verifikasi}" th:attr="aria-current=${aktif == 'verifikasi'} ? 'page' : null">Validasi Pembayaran</a>
+  <a th:href="@{/admin/laporan}" th:attr="aria-current=${aktif == 'laporan'} ? 'page' : null">Laporan</a>
 </nav>
 
 <!-- Pager: th:replace="~{fragments/layout :: pager(${halaman}, '/konser', ${q})}" -->

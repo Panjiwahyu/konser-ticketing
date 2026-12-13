@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Laporan Penjualan')}"></head>
+<body>
+<div class="frame">
+  <header th:replace="~{fragments/layout :: topbar}"></header>
+  <nav th:replace="~{fragments/layout :: adminnav('laporan')}"></nav>
+  <main>
+    <section class="sec">
+      <div class="sec-h">
+        <h1 class="h-disp">Laporan Penjualan</h1>
+      </div>
+      <p class="muted" style="margin-bottom:16px">Hanya transaksi berstatus Sukses yang dihitung, berdasarkan tanggal pembayaran diterima.</p>
+
+      <form th:action="@{/admin/laporan}" method="get" class="no-print" style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-bottom:18px">
+        <div class="field" style="margin:0">
+          <label for="mulai">Dari tanggal</label>
+          <input class="in" id="mulai" name="mulai" type="date" th:value="${mulai}">
+        </div>
+        <div class="field" style="margin:0">
+          <label for="akhir">Sampai tanggal</label>
+          <input class="in" id="akhir" name="akhir" type="date" th:value="${akhir}">
+        </div>
+        <div class="field" style="margin:0">
+          <label for="konser">Konser</label>
+          <select class="in" id="konser" name="konser">
+            <option value="">Semua konser</option>
+            <option th:each="k : ${daftarKonser}" th:value="${k.id()}" th:text="${k.nama()}"
+                    th:selected="${konser != null and konser == k.id()}">Konser</option>
+          </select>
+        </div>
+        <button class="btn pri" type="submit">Tampilkan</button>
+      </form>
+
+      <div class="alert e" role="alert" th:if="${galat}" th:text="${galat}">Galat</div>
+
+      <th:block th:if="${laporan != null}">
+        <p class="muted" th:text="'Periode ' + ${laporan.mulai()} + ' sampai ' + ${laporan.akhir()} + ' | ' + ${laporan.konser()}">Periode</p>
+        <p class="no-print" style="margin:10px 0 14px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" type="button" onclick="window.print()">Cetak</button>
+          <a class="btn" th:href="@{/admin/laporan.csv(mulai=${mulai},akhir=${akhir},konser=${konser})}">Unduh CSV</a>
+        </p>
+
+        <div class="empty" th:if="${laporan.kosong()}">
+          <div class="px">0.0</div>
+          <h3 class="h2" style="margin:8px 0 6px">Belum ada penjualan pada periode ini</h3>
+        </div>
+
+        <div class="tw" th:unless="${laporan.kosong()}">
+          <table class="rtable">
+            <thead><tr><th>Konser</th><th>Kategori</th><th class="r">Transaksi</th><th class="r">Tiket</th><th class="r">Pendapatan</th></tr></thead>
+            <tbody>
+              <tr th:each="b : ${laporan.baris()}">
+                <td data-l="Konser"><b th:text="${b.konser()}">Konser</b></td>
+                <td data-l="Kategori" th:text="${b.kategori()}">VIP</td>
+                <td data-l="Transaksi" class="r tnum" th:text="${b.pesanan()}">0</td>
+                <td data-l="Tiket" class="r tnum" th:text="${b.tiket()}">0</td>
+                <td data-l="Pendapatan" class="r tnum" th:text="${b.pendapatan()}">Rp 0</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2"><b>Total</b></td>
+                <td class="r tnum"><b th:text="${laporan.totalPesanan()}">0</b></td>
+                <td class="r tnum"><b th:text="${laporan.totalTiket()}">0</b></td>
+                <td class="r tnum"><b th:text="${laporan.totalPendapatan()}">Rp 0</b></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </th:block>
+    </section>
+  </main>
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+</div>
+</body>
+</html>

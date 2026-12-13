@@ -22,7 +22,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.ignoringRequestMatchers("/api/gateway/callback"))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/css/**", "/js/**", "/img/**", "/error").permitAll()
-                .requestMatchers("/", "/ui-kit", "/login", "/register").permitAll()
+                .requestMatchers("/", "/login", "/register").permitAll()
                 .requestMatchers("/api/gateway/callback").permitAll()   // diamankan tanda tangan HMAC
                 .requestMatchers("/konser/*/tiket/**").authenticated()
                 .requestMatchers("/konser", "/konser/**").permitAll()
