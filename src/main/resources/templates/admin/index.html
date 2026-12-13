@@ -8,8 +8,48 @@
   <main>
     <section class="hero"><div class="hero-in"><h1 class="fit" style="font-size:clamp(40px,10vw,140px)">ADMIN</h1></div></section>
     <section class="sec">
-      <p>Halo, <b th:text="${currentUser.nama}">Admin</b>. Gunakan menu di atas untuk mengelola konser.</p>
-      <p style="margin-top:14px"><a class="btn pri" th:href="@{/admin/konser}">Kelola konser</a> <a class="btn" th:href="@{/admin/promo}">Kelola promo</a></p>
+      <p>Halo, <b th:text="${currentUser.nama}">Admin</b>. Angka penjualan hanya menghitung transaksi yang berstatus Sukses.</p>
+
+      <div class="alert e" role="alert" th:if="${d.perluVerifikasi() > 0}" style="margin-top:16px">
+        Ada <b th:text="${d.perluVerifikasi()}">0</b> transaksi yang menunggu keputusan Anda.
+        <a th:href="@{/admin/verifikasi}">Buka validasi pembayaran</a>
+      </div>
+
+      <h2 class="h-sec" style="margin:26px 0 12px" th:text="'Bulan ini (' + ${d.namaBulan()} + ')'">Bulan ini</h2>
+      <div class="grid">
+        <article class="card" style="--cbg:#fff;--abg:#fff;cursor:default"><div class="top"><span class="lbl">Pendapatan</span></div><p class="h2" style="margin-top:8px" th:text="${d.pendapatanBulanIni()}">Rp 0</p></article>
+        <article class="card" style="--cbg:#fff;--abg:#fff;cursor:default"><div class="top"><span class="lbl">Tiket terjual</span></div><p class="h2" style="margin-top:8px" th:text="${d.tiketBulanIni()}">0</p></article>
+        <article class="card" style="--cbg:#fff;--abg:#fff;cursor:default"><div class="top"><span class="lbl">Transaksi sukses</span></div><p class="h2" style="margin-top:8px" th:text="${d.pesananBulanIni()}">0</p></article>
+      </div>
+
+      <h2 class="h-sec" style="margin:26px 0 12px">Seluruh waktu</h2>
+      <div class="grid">
+        <article class="card" style="--cbg:#fff;--abg:#fff;cursor:default"><div class="top"><span class="lbl">Pendapatan</span></div><p class="h2" style="margin-top:8px" th:text="${d.pendapatanSemua()}">Rp 0</p></article>
+        <article class="card" style="--cbg:#fff;--abg:#fff;cursor:default"><div class="top"><span class="lbl">Tiket terjual</span></div><p class="h2" style="margin-top:8px" th:text="${d.tiketSemua()}">0</p></article>
+        <article class="card" style="--cbg:#fff;--abg:#fff;cursor:default"><div class="top"><span class="lbl">Transaksi sukses</span></div><p class="h2" style="margin-top:8px" th:text="${d.pesananSemua()}">0</p></article>
+        <article class="card" style="--cbg:#fff;--abg:#fff;cursor:default"><div class="top"><span class="lbl">Menunggu pembayaran</span></div><p class="h2" style="margin-top:8px" th:text="${d.menungguPembayaran()}">0</p></article>
+      </div>
+
+      <h2 class="h-sec" style="margin:26px 0 12px">Konser teratas (berdasarkan pendapatan)</h2>
+      <p class="muted" th:if="${#lists.isEmpty(d.konserTeratas())}">Belum ada penjualan.</p>
+      <div class="tw" th:unless="${#lists.isEmpty(d.konserTeratas())}">
+        <table class="rtable">
+          <thead><tr><th>Konser</th><th class="r">Tiket terjual</th><th class="r">Pendapatan</th></tr></thead>
+          <tbody>
+            <tr th:each="k : ${d.konserTeratas()}">
+              <td data-l="Konser"><b th:text="${k.konser()}">Konser</b></td>
+              <td data-l="Tiket terjual" class="r tnum" th:text="${k.tiket()}">0</td>
+              <td data-l="Pendapatan" class="r tnum" th:text="${k.pendapatan()}">Rp 0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p style="margin-top:22px">
+        <a class="btn pri" th:href="@{/admin/laporan}">Laporan penjualan</a>
+        <a class="btn" th:href="@{/admin/konser}">Kelola konser</a>
+        <a class="btn" th:href="@{/admin/promo}">Kelola promo</a>
+      </p>
     </section>
   </main>
   <footer th:replace="~{fragments/layout :: footer}"></footer>

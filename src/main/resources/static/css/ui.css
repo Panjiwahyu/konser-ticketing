@@ -23,3 +23,12 @@
 .overlay-menu nav a svg, .overlay-menu nav button svg { width: 16px; height: 16px; flex: none; }
 .overlay-menu .top .brand { font-size: 16px; }
 .overlay-menu nav { max-width: 560px; }
+
+/* Cetak laporan: sembunyikan navigasi dan kontrol, tampilkan hanya isi laporan */
+@media print {
+  .bar, .subnav, .foot, .overlay-menu, .no-print, .hero { display: none !important; }
+  body { background: #fff !important; }
+  .frame, main, .sec { padding: 0 !important; margin: 0 !important; }
+  .tw { overflow: visible !important; }
+  .rtable { font-size: 12px; }
+}
